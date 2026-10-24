@@ -24,6 +24,10 @@ Open `http://localhost:4178`, choose an audio file, and use the Bloom, Orbit, Ti
 
 Bloom keeps layered geometric petals and fine radial veins. Orbit keeps woven Lissajous trajectories and small orbiting points. Neither uses collage planes, negative-space cuts, sculptural plates or counterweights. Both reuse the existing audio bands and deterministic Apple timeline, with reduced motion preserving a still-phase composition.
 
+Bloom now opens its petal outline on bass attack, folds contours with mid energy, and lets treble cut fine edges and brighten veins. Its release closes the petals and relaxes their outline and veins. Tide keeps its horizontal contours and adds at most 24 decaying analytic strata from positive local-file, sample-track or microphone bands. Silence adds none; pause holds them; seek, source, track, generation, resize, style change and reduced motion clear them. Apple Music remains deterministic playback-position art without accumulated strata.
+
+For Bloom and Tide, the stage-level **Performance** button opens session-only density and release/afterglow sliders, **Move composition**, and **Hold shape**. Move mode permits dragging the artwork or using arrow keys while its button is focused; turn it off to restore fullscreen swipe/arrow pattern navigation. Hold freezes geometry while live high-band line detail still responds. The panel is hidden for the other six styles and remains available in browser and native shared HTML. It is hidden and inert behind Credits.
+
 Dub adds thick luminous ribbons, feedback trails, three delayed geometry taps (180/360/540 ms), bass-driven glow, and transient color separation. No full-screen strobe is used. Reduced motion disables feedback movement and transient color separation. Apple Music remains playback-position art, not audio analysis.
 
 Datamosh is an original real-time Canvas2D P-frame-style reconstruction: a shared previous-frame buffer is displaced in bounded macroblocks, horizontal tears retain old image fragments, and 40–250 Hz rising-band events rebuild pigment islands. Bass drives vector displacement, mids bend the flow, and treble breaks up slices. It simulates datamoshing aesthetics; it does not corrupt or decode compressed video. The browser maps 40–250 Hz using the actual AudioContext sample rate; native microphone uses its existing 40–250 Hz bass band. A band rise of 0.035 above its 450 ms spectral envelope fires once (minimum magnitude 0.12), rearms when the rise falls to 0.01, and uses a 300 ms cooldown. This adaptive floor lets mastered tracks retrigger without needing a near-silent gap. Sustained notes, silence and procedural Apple bands never produce periodic refreshes. Initial/reduced-motion artwork is still seeded so the field is not blank. Reduced motion shows a static pigment composition without feedback/advection. Apple Music stays playback-position art, and a paused Apple timeline holds its frame.
@@ -69,7 +73,7 @@ When changing a precached asset, bump the `CACHE` version in `sw.js` so existing
 ### Publish to the existing Cloudflare Pages project
 
 ```sh
-bun checks/i18n-check.mjs && bun checks/native-bridge-check.mjs && bun checks/ios-release-prep-check.mjs && bun checks/pwa-check.mjs && bun checks/fullscreen-check.mjs && bun checks/dub-check.mjs && bun checks/credits-check.mjs && bun build.mjs
+bun checks/i18n-check.mjs && bun checks/native-bridge-check.mjs && bun checks/ios-release-prep-check.mjs && bun checks/pwa-check.mjs && bun checks/fullscreen-check.mjs && bun checks/dub-check.mjs && bun checks/credits-check.mjs && bun checks/performance-check.mjs && bun build.mjs
 bunx wrangler pages deploy dist --project-name sonora-viz --branch main
 ```
 
@@ -103,6 +107,7 @@ bun checks/pwa-check.mjs
 bun checks/fullscreen-check.mjs
 bun checks/dub-check.mjs
 bun checks/credits-check.mjs
+bun checks/performance-check.mjs
 ```
 
 The native check executes the bundled renderer in a small DOM and verifies the native data boundary, source separation, Apple playback-time animation/pause/reduced-motion, and the original local-file flow. The PWA check executes the worker lifecycle and fetch handler with small mocks, verifies the manifest PNGs and precached assets, and exercises install/error UI states.
