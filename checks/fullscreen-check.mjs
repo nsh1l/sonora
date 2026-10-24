@@ -6,6 +6,7 @@ if (!script) throw Error('fullscreen controller is missing from index.html');
 for (const assertion of [
   'transition:opacity 350ms cubic-bezier(.22,1,.36,1)',
   'body.visualizer-fullscreen #art{position:fixed',
+  'body.visualizer-fullscreen .performance{display:none}',
   'const stage=document.documentElement',
   '.fullscreen-hint{display:none;position:fixed;z-index:12;',
   'body.visualizer-fullscreen .fullscreen-hint{display:block;animation:hint-fade 5s linear forwards,hint-glitch 5s steps(1,end) forwards}',
@@ -43,6 +44,8 @@ const mount = mode => {
   if (mode === 'rejected') stage.requestFullscreen = () => Promise.reject(Error('rejected'));
   if (mode === 'race') { let reject; stage.requestFullscreen = () => new Promise((_, fail) => { reject = fail; }); stage.reject = () => reject(Error('late rejection')); }
   for (const key of ['#creditsTrigger','#creditsDialog','#creditsClose','#creditsDisplacement','#creditsNoise','main']) nodes.set(key,new Element());
+  nodes.set('#performance',new Element());
+  const performanceToggle=new Element();performanceToggle.setAttribute('aria-expanded','false');performanceToggle.click=()=>{performanceToggle.setAttribute('aria-expanded','false');performanceToggle.closed=true;};nodes.set('#performanceToggle',performanceToggle);
   for (const node of nodes.values()) node.onFocus=()=>{document.activeElement=node;};
   window.SONORA={};
   new Function('document', script)(document);
@@ -56,11 +59,14 @@ const assertActive = ui => {
 };
 
 const native = mount('native');
+native.nodes.get('#performanceToggle').setAttribute('aria-expanded','true');
 native.toggle.emit('click');
+if(!native.nodes.get('#performanceToggle').closed||!native.nodes.get('#performance').inert)throw Error('fullscreen must close and disable Performance');
 assertActive(native);
 if (!native.exit.focused) throw Error('fullscreen entry did not focus the available exit control');
 native.exit.emit('click');
 assertInactive(native);
+if(native.nodes.get('#performance').inert)throw Error('normal view must restore Performance');
 if (!native.toggle.focused) throw Error('exit did not restore focus to the entry toggle');
 
 const fallback = mount('rejected');

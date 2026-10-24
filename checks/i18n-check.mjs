@@ -67,7 +67,7 @@ assert(project.match(/isa = PBXResourcesBuildPhase; files = \(([^)]+)\)/)?.[1].i
 const nav = html.match(/<nav class="public-links">([\s\S]*?)<\/nav>/)?.[1] ?? '';
 assert(nav.includes('data-i18n="links.privacy"') && nav.includes('data-i18n="links.support"'), 'public links use English web catalog');
 assert(html.includes("document.querySelector('.public-links')"), 'policy nav joins shared fullscreen inert background');
-assert((await read('sw.js')).includes("sonora-pwa-v26"));
+assert((await read('sw.js')).includes("sonora-pwa-v27"));
 assert((await read('README.md')).includes('ios/SONORA/en.lproj/Localizable.strings'));
 console.log(`PASS: i18n ${used.size}/${Object.keys(en).length} keys; native Privacy/Support English resources packaged; public links localized/inert in immersive modes`);
 console.log(`PASS: i18n ${used.size}/${Object.keys(en).length} keys; ${texts.length} static text and ${labels.length} ARIA fallbacks; safe interpolation/DOM, English declarations, web/PWA/native packaging`);
