@@ -127,7 +127,7 @@ toggle.addEventListener('click',()=>{if(!credits)enter()});exit.addEventListener
 </script>
 <script>
 const canvas=document.querySelector('#art'),ctx=canvas.getContext('2d'),audio=document.querySelector('#audio'),file=document.querySelector('#audioFile'),play=document.querySelector('#play'),seek=document.querySelector('#seek'),state=document.querySelector('#state'),welcome=document.querySelector('#welcome');
-window.SONORA.setStyle=(value)=>{if(!['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet'].includes(value)||scene===value)return;const animate=document.body.classList.contains('visualizer-fullscreen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.width&&canvas.height;if(animate){if(!transitionOld){transitionOld=document.createElement('canvas');transitionNew=document.createElement('canvas');}for(const layer of [transitionOld,transitionNew]){layer.width=canvas.width;layer.height=canvas.height;}transitionOld.getContext('2d').drawImage(canvas,0,0);sceneTransition={start:performance.now(),source:visualSource(),position:window.__sonoraNative?.mode==='apple'?window.__sonoraNative.timeline.position:audio.currentTime};}else sceneTransition=null;resetDub(false);resetPerformanceMemory();scene=value;document.querySelector('#scene').value=value;performancePanel.hidden=value!=='bloom'&&value!=='tide';performanceControls.hidden=true;performanceToggle.setAttribute('aria-expanded','false');editMode=false;performanceEdit.setAttribute('aria-pressed','false')};
+window.SONORA.setStyle=(value)=>{if(!['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet'].includes(value)||scene===value)return;const animate=document.body.classList.contains('visualizer-fullscreen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.width&&canvas.height;if(animate){if(!transitionOld){transitionOld=document.createElement('canvas');transitionNew=document.createElement('canvas');}for(const layer of [transitionOld,transitionNew]){layer.width=canvas.width;layer.height=canvas.height;}transitionOld.getContext('2d').drawImage(canvas,0,0);sceneTransition={start:performance.now(),source:visualSource(),position:window.__sonoraNative?.mode==='apple'?window.__sonoraNative.timeline.position:audio.currentTime};}else sceneTransition=null;resetDice();resetDub(false);resetPerformanceMemory();scene=value;document.querySelector('#scene').value=value;performancePanel.hidden=value!=='bloom'&&value!=='tide';performanceControls.hidden=true;performanceToggle.setAttribute('aria-expanded','false');editMode=false;performanceEdit.setAttribute('aria-pressed','false')};
 function setPlayIcon(paused){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',paused?'M8 5v14l11-7z':'M6 5h4v14H6zm8 0h4v14h-4z');svg.append(path);play.replaceChildren(svg)}
 let analyser,data,phase=0,scene='bloom',loaded=false,level=0,beat=0,lastFrame=0,objectURL;
 let frameRate=0,frameOrigin=null,frameBucket=-1;
@@ -150,7 +150,7 @@ let sceneTransition=null,transitionOld,transitionNew,swipeStart=null;
 let dubFeedback,dubHistory=[],dubLast=null,dubTransient=0,dubPrevious=0,dubHit=-Infinity,dubStill=false;
 function resetDub(clear=true){if(clear)sceneTransition=null;moshLast=null;moshKey=0;moshGate=false;moshBandLevel=0;moshTriggerTime=-Infinity;moshEnergy=0;moshBurst=0;moshHit=-Infinity;dubHistory.length=0;dubLast=null;dubTransient=0;dubPrevious=0;dubHit=-Infinity;if(clear)ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);if(dubFeedback)dubFeedback.getContext('2d').clearRect(0,0,dubFeedback.width,dubFeedback.height)}
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-function resize(){sceneTransition=null;swipeStart=null;resetPerformanceMemory();const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);resetDub()}
+function resize(){sceneTransition=null;swipeStart=null;resetDice();resetPerformanceMemory();const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);resetDub()}
 new ResizeObserver(resize).observe(canvas);
 function setupAudio(){if(analyser)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){state.textContent=window.SONORA_I18N.t('state.unavailable');return}const ac=new AC(),source=ac.createMediaElementSource(audio);analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.78;source.connect(analyser);analyser.connect(ac.destination);data=new Uint8Array(analyser.frequencyBinCount)}
 function visualSource(){const native=window.__sonoraNative;return native&&native.mode!=='local'?`${native.mode}:${native.generation}:${native.timeline?.track||''}`:(audio.src||'idle');}
@@ -209,7 +209,7 @@ if(scene==='bloom'){
   drawVelvet(w,h,bass,mids,highs,still);
 
 }else if(scene==='dice'){
-  drawDice(w,h,bass,mids,highs,still);
+  drawDice(now,w,h,bass,mids,highs,still,live,native?.mode==='apple',source,position);
 }else if(scene==='datamosh'){
   drawDatamosh(now,w,h,bass,mids,highs,still,nativeOn&&native.mode==='apple');
 }else if(scene==='dub'){
@@ -266,32 +266,70 @@ const diceFaces=[
   {value:3,n:[0,1,0],u:[0,0,1],v:[1,0,0]},
   {value:4,n:[0,-1,0],u:[0,0,-1],v:[1,0,0]}
 ];
-function drawDice(w,h,bass,mids,highs,still){
-  // ponytail: seven separated cubes, 42 candidate faces and 12-sided pips; GPU meshes only if this bounded sculpture grows.
-  const t=still?0:phase,unit=Math.min(w*.105,h*.105),ox=w*(w<760||document.body.classList.contains('visualizer-fullscreen')?.5:.56),oy=h*.48;
+let diceState=null;
+function resetDice(){diceState=null;}
+function drawDice(now,w,h,bass,mids,highs,still,live,apple,source,position){
+  // Seven fixed poses. One shared map bends face boundaries and pips; no stored mesh or frame history.
+  const clamp=value=>Number.isFinite(value)?Math.max(0,Math.min(1,value)):0;
+  if(!diceState||diceState.source!==source||diceState.still!==still||diceState.position!==null&&(position<diceState.position-.1||position>diceState.position+2))
+    diceState={source,still,position:null,last:now,age:0,started:false,gate:false,onsets:0,lastPatch:-Infinity,patch:null,bands:[0,0,0],envelope:[0,0,0]};
+  const state=diceState,elapsed=Math.max(0,Math.min(80,now-state.last));state.last=now;state.position=position;
+  const levels=[bass,mids,highs].map(clamp),energy=Math.max(...levels);
+  if(!apple&&live&&!still){
+    // Relative spectral rises rearm above a sustained musical bed, not only after silence.
+    const rising=levels.some((value,k)=>value-state.envelope[k]>.025+state.envelope[k]*.12);
+    if(!rising)state.gate=false;
+    if(energy>=.06&&rising&&!state.gate){
+      state.gate=true;state.started=true;state.onsets++;
+      // Every third distinct attack, at most once per 2.4 s, restores one small surface patch.
+      if(state.onsets%3===0&&state.age>1.2&&now-state.lastPatch>=2400){
+        const seed=state.onsets/3,die=(seed*5+2)%7;
+        state.patch={die,center:null,age:0};state.lastPatch=now;
+      }
+    }
+    const follow=1-Math.exp(-elapsed/600);for(let k=0;k<3;k++)state.envelope[k]+=(levels[k]-state.envelope[k])*follow;
+    // Integrate material softness: quieter bass must not spring the entire sculpture back.
+    if(state.started){state.age=Math.min(30,state.age+elapsed/1000);for(let k=0;k<3;k++)state.bands[k]=Math.min(1,state.bands[k]+elapsed/1000*((k===0?.025:.005)+levels[k]*.1));if(state.patch)state.patch.age+=elapsed/1000;}
+  }
+  const age=still?0:apple?Math.max(0,Math.min(30,Number.isFinite(position)?position:0)):state.started?state.age:0;
+  const [lo,mid,hi]=apple?[clamp(bass),clamp(mids),clamp(highs)]:state.bands;
+  const melt=age?Math.min(1,age/12)*(.45+.55*lo):0;
+  const unit=Math.min(w*.094,h*.09),ox=w*(w<760||document.body.classList.contains('visualizer-fullscreen')?.5:.56),oy=h*.43;
   const arrangement=[[-2.4,-1.9,.58],[-.45,-2.55,.46],[2,-1.55,.65],[-2.15,.65,.52],[0,0,.86],[2.35,1.25,.55],[-.35,2.45,.67]],faces=[];
   for(let i=0;i<arrangement.length;i++){
-    const [x,y,size]=arrangement[i],a=.42+i*.71+t*(i%2?-.61:.48)+(still?0:mids*.4),b=.56+i*1.13+t*.73,c=i*.39+t*.21;
+    const [x,y,size]=arrangement[i],a=.42+i*.71,b=.56+i*1.13,c=i*.39;
     const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
     const rotate=([x,y,z])=>{const yy=y*ca-z*sa,zz=y*sa+z*ca,xx=x*cb+zz*sb;z=-x*sb+zz*cb;return [xx*cc-yy*sc,xx*sc+yy*cc,z];};
-    const scale=unit*size*(1+bass*.16),bounce=still?0:Math.sin(t*2.6+i*.9)*(.07+bass*.28)*unit;
+    const scale=unit*size,patch=!apple&&!still?state.patch:null;
+    const point3=q=>{
+      const r=rotate(q),lower=(r[1]+1)/2,fold=Math.pow(Math.max(0,Math.min(1,lower)),2);
+      // Bass lengthens the downward sag; mids spread the lower material; highs carve a fine local fold.
+      const lobe=Math.pow(.5+.5*Math.sin(r[0]*2.1+i),2),sag=melt*(.03+fold*(.75+.62*lobe));
+      let dx=melt*(.09+mid*.36)*r[0]*fold,dy=sag+age/30*.16*fold+hi*melt*.16*Math.sin(r[0]*4+i*.8)*fold;
+      if(patch?.center&&patch.die===i){
+        const d=Math.hypot(q[0]-patch.center[0],q[1]-patch.center[1],q[2]-patch.center[2]);
+        const field=Math.pow(Math.max(0,1-d/.7),2),decay=Math.max(0,1-patch.age/.55);
+        dx*=1-field*decay*.95;dy*=1-field*decay*.95;
+      }
+      return [ox+x*unit+(r[0]+dx)*scale,oy+y*unit+(r[1]+dy)*scale,r[2]*scale+i*.03*unit];
+    };
     for(const face of diceFaces){
       const normal=rotate(face.n);if(normal[2]<=.001)continue;
-      const point=(u,v)=>{const q=rotate(face.n.map((n,k)=>n+face.u[k]*u+face.v[k]*v));return [ox+x*unit+q[0]*scale,oy+y*unit+q[1]*scale+bounce,q[2]*scale+i*.03*unit];};
+      const point=(u,v)=>point3(face.n.map((n,k)=>n+face.u[k]*u+face.v[k]*v));
       faces.push({i,face,normal,point,depth:point(0,0)[2]});
     }
   }
+  if(state.patch&&!state.patch.center){const front=faces.filter(f=>f.i===state.patch.die).sort((a,b)=>b.normal[2]-a.normal[2])[0];if(front){const [u,v]=[[.35,-1],[1,.35],[.35,1],[-1,.35]].sort((a,b)=>front.point(...b)[1]-front.point(...a)[1])[0];state.patch.center=front.face.n.map((n,k)=>n+front.face.u[k]*u+front.face.v[k]*v);}}
   faces.sort((a,b)=>a.depth-b.depth);
   ctx.save();ctx.lineJoin='round';
   for(const {i,face,normal,point} of faces){
-    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]],shade=.58+normal[2]*.34,ink=i===2?'255,145,123':'182,245,212';
-    const path=(points,dx=0,dy=0)=>{ctx.beginPath();points.forEach(([x,y],j)=>j?ctx.lineTo(x+dx,y+dy):ctx.moveTo(x+dx,y+dy));ctx.closePath();};
-    const vertices=corners.map(([u,v])=>point(u,v));
-    // Bloom-like ink planes; orientation changes density, never opaque shading.
-    path(vertices);ctx.fillStyle=i===2?`rgba(255,145,123,${.035*shade})`:`rgba(39,137,127,${.035*shade})`;ctx.fill();
-    // A single fine pale-blue echo retains the existing treble registration.
-    ctx.lineWidth=.7;path(vertices,highs*unit*.09,-highs*unit*.04);ctx.strokeStyle=`rgba(152,184,255,${.12+highs*.12})`;ctx.stroke();
-    ctx.lineWidth=.85;path(vertices);ctx.strokeStyle=`rgba(${ink},${.3+normal[2]*.2})`;ctx.stroke();
+    const shade=.58+normal[2]*.34,ink=i===2?'255,145,123':'182,245,212';
+    const path=points=>{ctx.beginPath();points.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();};
+    const edge=[];for(let side=0;side<4;side++)for(let j=0;j<8;j++){
+      const t=j/8;edge.push(point(side===0?-1+2*t:side===1?1:side===2?1-2*t:-1,side===0?-1:side===1?-1+2*t:side===2?1:1-2*t));
+    }
+    path(edge);ctx.fillStyle=i===2?`rgba(255,145,123,${.035*shade})`:`rgba(39,137,127,${.035*shade})`;ctx.fill();
+    ctx.lineWidth=.85;ctx.strokeStyle=`rgba(${ink},${.3+normal[2]*.2})`;ctx.stroke();
     ctx.lineWidth=.65;ctx.strokeStyle=`rgba(${ink},${.38+normal[2]*.18})`;ctx.fillStyle=`rgba(${ink},.035)`;
     for(const [u,v] of dicePips[face.value]){
       const rim=[];for(let j=0;j<12;j++){const angle=j/12*Math.PI*2;rim.push(point(u+Math.cos(angle)*.145,v+Math.sin(angle)*.145));}
@@ -454,9 +492,9 @@ canvas.addEventListener('pointerup',event=>{
 canvas.addEventListener('pointercancel',()=>{swipeStart=null;dragStart=null;});
 document.addEventListener?.('keydown',event=>{if(document.body.classList.contains('credits-open')||!document.body.classList.contains('visualizer-fullscreen')||editMode||performanceControls.contains?.(event.target)||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();stepScene(event.key==='ArrowRight'?1:-1);}});
 draw();
-function loadTrack(src,title,description){sceneTransition=null;resetPerformanceMemory();resetDub();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=undefined;}audio.src=src;audio.load();loaded=true;document.querySelector('#trackName').textContent=title;document.querySelector('#trackSub').textContent=description;welcome.hidden=true;state.textContent=window.SONORA_I18N.t('state.ready');for(const el of [play,seek,document.querySelector('#back'),document.querySelector('#forward')])el.disabled=false;}
+function loadTrack(src,title,description){sceneTransition=null;resetDice();resetPerformanceMemory();resetDub();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=undefined;}audio.src=src;audio.load();loaded=true;document.querySelector('#trackName').textContent=title;document.querySelector('#trackSub').textContent=description;welcome.hidden=true;state.textContent=window.SONORA_I18N.t('state.ready');for(const el of [play,seek,document.querySelector('#back'),document.querySelector('#forward')])el.disabled=false;}
 window.SONORA.pauseLocal=()=>audio.pause();
-window.SONORA.releaseLocal=()=>{audio.pause();audio.removeAttribute('src');audio.load();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=undefined;}if(data)data.fill(0);file.value='';loaded=false;seek.value=0;document.querySelector('#current').textContent='0:00';document.querySelector('#duration').textContent='0:00';for(const el of [play,seek,document.querySelector('#back'),document.querySelector('#forward')])el.disabled=true;sceneTransition=null;resetPerformanceMemory();resetDub();};
+window.SONORA.releaseLocal=()=>{audio.pause();audio.removeAttribute('src');audio.load();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=undefined;}if(data)data.fill(0);file.value='';loaded=false;seek.value=0;document.querySelector('#current').textContent='0:00';document.querySelector('#duration').textContent='0:00';for(const el of [play,seek,document.querySelector('#back'),document.querySelector('#forward')])el.disabled=true;sceneTransition=null;resetDice();resetPerformanceMemory();resetDub();};
 file.addEventListener('change',()=>{const f=file.files?.[0];if(!f)return;const url=URL.createObjectURL(f);loadTrack(url,f.name.replace(/\.[^.]+$/,''),window.SONORA_I18N.t('track.ready'));objectURL=url;});
 async function startPlayback(){try{setupAudio();if(!analyser)return;await analyser.context.resume();await audio.play();}catch(_){state.textContent=window.SONORA_I18N.t('state.playbackError');document.querySelector('#trackSub').textContent=window.SONORA_I18N.t('error.playbackRetry');}}
 // The sample is fetched only after a click; it is not part of the offline shell cache.
@@ -464,7 +502,7 @@ document.querySelector('#sampleTrack').addEventListener('click',()=>{loadTrack('
 play.addEventListener('click',()=>{if(audio.paused)startPlayback();else audio.pause()});
 audio.addEventListener('play',()=>{play.setAttribute('aria-label',window.SONORA_I18N.t('transport.pause'));setPlayIcon(false);state.textContent=window.SONORA_I18N.t('state.playing')});audio.addEventListener('pause',()=>{play.setAttribute('aria-label',window.SONORA_I18N.t('transport.play'));setPlayIcon(true);if(loaded&&audio.currentTime<audio.duration)state.textContent=window.SONORA_I18N.t('state.paused')});audio.addEventListener('ended',()=>{play.setAttribute('aria-label',window.SONORA_I18N.t('transport.play'));setPlayIcon(true);state.textContent=window.SONORA_I18N.t('state.ended')});
 audio.addEventListener('loadedmetadata',()=>{document.querySelector('#duration').textContent=fmt(audio.duration);seek.disabled=false});audio.addEventListener('timeupdate',()=>{document.querySelector('#current').textContent=fmt(audio.currentTime||0);if(!seek.matches(':active')&&audio.duration)seek.value=audio.currentTime/audio.duration*1000});seek.addEventListener('input',()=>{if(audio.duration)audio.currentTime=seek.value/1000*audio.duration});document.querySelector('#back').addEventListener('click',()=>{audio.currentTime=0});document.querySelector('#forward').addEventListener('click',()=>{audio.currentTime=Math.max(0,audio.duration-1)});document.querySelector('#scene').addEventListener('change',e=>window.SONORA.setStyle(e.target.value));
-audio.addEventListener('seeking',()=>{sceneTransition=null;resetPerformanceMemory();if(scene==='dub'||scene==='datamosh')resetDub()});
+audio.addEventListener('seeking',()=>{sceneTransition=null;resetDice();resetPerformanceMemory();if(scene==='dub'||scene==='datamosh')resetDub()});
 audio.addEventListener('error',()=>{state.textContent=window.SONORA_I18N.t('state.readError');document.querySelector('#trackSub').textContent=audio.error?.code===2?window.SONORA_I18N.t('error.audioNetwork'):window.SONORA_I18N.t('error.audioFormat')});
 </script>
 </body>
