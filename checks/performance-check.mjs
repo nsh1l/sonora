@@ -39,7 +39,7 @@ bands(.8,.5,.3);for(let t=800;t<6000;t+=100)frame(t);assert.equal(state().histor
 const age=state().history.at(-1).age;audio.paused=true;for(let t=6000;t<7000;t+=100)frame(t);assert.equal(state().history.at(-1).age,age,'pause holds memory');
 audio.paused=false;bands(0,0,0);for(let t=7000;t<22000;t+=100)frame(t);assert.equal(state().history.length,0,'silence decays without adding history');
 bands(.8,.4,.2);frame(22100);assert(state().history.length);audio.fire('seeking');assert.equal(state().history.length,0,'seek clears memory');
-frame(22200);resize();assert.equal(state().history.length,0,'resize clears memory');
+frame(22200);const retainedHistory=state().history.length;resize();assert.equal(state().history.length,retainedHistory,'resize retains memory');
 frame(22300);reduced=true;frame(22400);assert.equal(state().history.length,0,'reduced motion clears memory');reduced=false;
 frame(22500);assert(state().history.length);audio.src='blob:other';frame(22600);assert.equal(state().history.length,1,'source change starts fresh memory');
 sandbox.SONORA.setStyle('bloom');assert.equal(state().history.length,0);assert.equal(get('#performance').hidden,false);

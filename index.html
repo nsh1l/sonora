@@ -127,7 +127,7 @@ toggle.addEventListener('click',()=>{if(!credits)enter()});exit.addEventListener
 </script>
 <script>
 const canvas=document.querySelector('#art'),ctx=canvas.getContext('2d'),audio=document.querySelector('#audio'),file=document.querySelector('#audioFile'),play=document.querySelector('#play'),seek=document.querySelector('#seek'),state=document.querySelector('#state'),welcome=document.querySelector('#welcome');
-window.SONORA.setStyle=(value)=>{if(!['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet'].includes(value)||scene===value)return;const animate=document.body.classList.contains('visualizer-fullscreen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.width&&canvas.height;if(animate){if(!transitionOld){transitionOld=document.createElement('canvas');transitionNew=document.createElement('canvas');}for(const layer of [transitionOld,transitionNew]){layer.width=canvas.width;layer.height=canvas.height;}transitionOld.getContext('2d').drawImage(canvas,0,0);sceneTransition={start:performance.now(),source:visualSource(),position:window.__sonoraNative?.mode==='apple'?window.__sonoraNative.timeline.position:audio.currentTime};}else sceneTransition=null;resetDice();resetDub(false);resetPerformanceMemory();scene=value;document.querySelector('#scene').value=value;performancePanel.hidden=value!=='bloom'&&value!=='tide';performanceControls.hidden=true;performanceToggle.setAttribute('aria-expanded','false');editMode=false;performanceEdit.setAttribute('aria-pressed','false')};
+window.SONORA.setStyle=(value)=>{if(!['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet'].includes(value)||scene===value)return;const animate=document.body.classList.contains('visualizer-fullscreen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.width&&canvas.height;if(animate){if(!transitionOld){transitionOld=document.createElement('canvas');transitionNew=document.createElement('canvas');}for(const layer of [transitionOld,transitionNew]){layer.width=artWidth*viewDpr;layer.height=artHeight*viewDpr;}captureArt(transitionOld);sceneTransition={start:performance.now(),source:visualSource(),position:window.__sonoraNative?.mode==='apple'?window.__sonoraNative.timeline.position:audio.currentTime};}else sceneTransition=null;resetDice();resetDub(false);resetPerformanceMemory();scene=value;document.querySelector('#scene').value=value;performancePanel.hidden=value!=='bloom'&&value!=='tide';performanceControls.hidden=true;performanceToggle.setAttribute('aria-expanded','false');editMode=false;performanceEdit.setAttribute('aria-pressed','false')};
 function setPlayIcon(paused){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',paused?'M8 5v14l11-7z':'M6 5h4v14H6zm8 0h4v14h-4z');svg.append(path);play.replaceChildren(svg)}
 let analyser,data,phase=0,scene='bloom',loaded=false,level=0,beat=0,lastFrame=0,objectURL;
 let frameRate=0,frameOrigin=null,frameBucket=-1;
@@ -148,9 +148,17 @@ window.SONORA.setFrameRate=value=>{if((value!==0&&value!==24)||value===frameRate
 frameRateButton.addEventListener('click',()=>window.SONORA.setFrameRate(frameRate===24?0:24));
 let sceneTransition=null,transitionOld,transitionNew,swipeStart=null;
 let dubFeedback,dubHistory=[],dubLast=null,dubTransient=0,dubPrevious=0,dubHit=-Infinity,dubStill=false;
-function resetDub(clear=true){if(clear)sceneTransition=null;moshLast=null;moshKey=0;moshGate=false;moshBandLevel=0;moshTriggerTime=-Infinity;moshEnergy=0;moshBurst=0;moshHit=-Infinity;dubHistory.length=0;dubLast=null;dubTransient=0;dubPrevious=0;dubHit=-Infinity;if(clear)ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);if(dubFeedback)dubFeedback.getContext('2d').clearRect(0,0,dubFeedback.width,dubFeedback.height)}
+function resetDub(clear=true){if(clear)sceneTransition=null;moshLast=null;moshKey=0;moshGate=false;moshBandLevel=0;moshTriggerTime=-Infinity;moshEnergy=0;moshBurst=0;moshHit=-Infinity;dubHistory.length=0;dubLast=null;dubTransient=0;dubPrevious=0;dubHit=-Infinity;if(clear)ctx.clearRect(0,0,artWidth,artHeight);if(dubFeedback)dubFeedback.getContext('2d').clearRect(0,0,dubFeedback.width,dubFeedback.height)}
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-function resize(){sceneTransition=null;swipeStart=null;resetDice();resetPerformanceMemory();const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);resetDub()}
+// The artwork has one stable coordinate system. A view resize changes only its contain camera.
+let artWidth=canvas.clientWidth,artHeight=canvas.clientHeight,viewDpr=1,viewScale=1,viewLeft=0,viewTop=0;
+function captureArt(target){const out=target.getContext('2d'),sx=viewLeft*viewDpr,sy=viewTop*viewDpr,sw=artWidth*viewScale*viewDpr,sh=artHeight*viewScale*viewDpr;out.clearRect(0,0,target.width,target.height);out.drawImage(canvas,sx,sy,sw,sh,0,0,target.width,target.height)}
+function resizeArtBuffer(target,dpr=viewDpr){const width=Math.round(artWidth*dpr),height=Math.round(artHeight*dpr);if(target.width===width&&target.height===height)return;const previous=document.createElement('canvas');previous.width=target.width;previous.height=target.height;previous.getContext('2d').drawImage(target,0,0);target.width=width;target.height=height;target.getContext('2d').drawImage(previous,0,0,width,height)}
+function resize(){const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect(),width=Math.round(r.width*dpr),height=Math.round(r.height*dpr);if(!width||!height)return;if(!artWidth||!artHeight){artWidth=r.width;artHeight=r.height}if(canvas.width===width&&canvas.height===height&&viewDpr===dpr)return;
+  let previous=null;if(canvas.width&&canvas.height){previous=document.createElement('canvas');previous.width=artWidth*viewDpr;previous.height=artHeight*viewDpr;captureArt(previous)}
+  canvas.width=width;canvas.height=height;for(const layer of [dubFeedback,transitionOld,transitionNew])if(layer)resizeArtBuffer(layer,dpr);viewDpr=dpr;viewScale=Math.min(r.width/artWidth,r.height/artHeight);viewLeft=(r.width-artWidth*viewScale)/2;viewTop=(r.height-artHeight*viewScale)/2;
+  ctx.setTransform(dpr*viewScale,0,0,dpr*viewScale,viewLeft*dpr,viewTop*dpr);ctx.beginPath();ctx.rect(0,0,artWidth,artHeight);ctx.clip();if(previous)ctx.drawImage(previous,0,0,previous.width,previous.height,0,0,artWidth,artHeight);
+}
 new ResizeObserver(resize).observe(canvas);
 function setupAudio(){if(analyser)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){state.textContent=window.SONORA_I18N.t('state.unavailable');return}const ac=new AC(),source=ac.createMediaElementSource(audio);analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.78;source.connect(analyser);analyser.connect(ac.destination);data=new Uint8Array(analyser.frequencyBinCount)}
 function visualSource(){const native=window.__sonoraNative;return native&&native.mode!=='local'?`${native.mode}:${native.generation}:${native.timeline?.track||''}`:(audio.src||'idle');}
@@ -158,7 +166,7 @@ function band(from,to){let sum=0;for(let i=from;i<to;i++)sum+=data[i];return sum
 function draw(now=0){requestAnimationFrame(draw);
 // Clock buckets retain fractional cadence (alternating 2/3 refreshes at 60 Hz), never replay missed frames.
 if(frameRate===24){if(frameOrigin===null)frameOrigin=now;const bucket=Math.floor((now-frameOrigin)*24/1000+1e-7);if(bucket===frameBucket)return;frameBucket=bucket;}
-const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const dt=Math.min((now-lastFrame)/16.67||1,frameRate===24?4:2);lastFrame=now;if(scene!=='dub'&&scene!=='datamosh')ctx.clearRect(0,0,w,h);
+const w=artWidth,h=artHeight;if(!w||!h)return;const dt=Math.min((now-lastFrame)/16.67||1,frameRate===24?4:2);lastFrame=now;if(scene!=='dub'&&scene!=='datamosh')ctx.clearRect(0,0,w,h);
 const native=window.__sonoraNative,nativeOn=native&&(native.mode==='microphone'||native.mode==='apple');if(native?.mode==='spotify'||(window.__sonoraShell&&!nativeOn&&native?.mode!=='local')){resetPerformanceMemory();window.SONORA.updateCredits?.(now,0,0,0,matchMedia('(prefers-reduced-motion: reduce)').matches,0,native,audio);sceneTransition=null;if(scene==='dub'||scene==='datamosh')resetDub();return;}
 if(sceneTransition){const position=native?.mode==='apple'?native.timeline.position:audio.currentTime;if(sceneTransition.source!==visualSource()||position<sceneTransition.position-.1||position>sceneTransition.position+2)sceneTransition=null;else sceneTransition.position=position;}
 if(analyser)analyser.getByteFrequencyData(data);let bass=nativeOn?native.bands[0]:(data?band(1,14):0),mids=nativeOn?native.bands[1]:(data?band(14,92):0),highs=nativeOn?native.bands[2]:(data?band(92,240):0),rms=nativeOn?native.rms:0;
@@ -171,7 +179,7 @@ if(nativeOn&&native.mode==='apple'){
   const p=still?0:native.timeline.position;phase=p*.25;bass=.16+Math.abs(Math.sin(p*.71))*.2;mids=.12+Math.abs(Math.sin(p*.37+1))*.24;highs=.08+Math.abs(Math.sin(p*1.13+2))*.18;level=bass;beat=0;
 }else{const drive=Math.max(bass,rms*.8);level+=(drive-level)*Math.min(1,.12*dt);beat=Math.max(0,beat-.022*dt);if(drive>level+.12)beat=Math.min(1,beat+.25);if(!still)phase+=dt*(.003+((nativeOn||!audio.paused)?drive*.013:0));}
 window.SONORA.updateCredits?.(now,bass,mids,highs,still,phase,native?.mode==='local'?null:native,audio);
-const immersive=document.body.classList.contains('visualizer-fullscreen'),baseX=immersive?.5:.59,baseY=immersive?.5:.49,cx=w*(scene==='bloom'?limited(baseX+offsetX,.25,.75):baseX),cy=h*(scene==='bloom'?limited(baseY+offsetY,.25,.75):baseY),R=Math.min(w*.48,h*.71),pulse=1+level*.22+beat*.07;
+const baseX=.59,baseY=.49,cx=w*(scene==='bloom'?limited(baseX+offsetX,.25,.75):baseX),cy=h*(scene==='bloom'?limited(baseY+offsetY,.25,.75):baseY),R=Math.min(w*.48,h*.71),pulse=1+level*.22+beat*.07;
 const live=native?.mode==='microphone'||(native?.mode==='apple'?native.timeline.playing:!audio.paused);
 const elapsed=Math.max(0,now-(tideLast||now));tideLast=now;
 if(native?.mode==='apple')bloomOpen=bass;
@@ -233,7 +241,7 @@ if(sceneTransition)blendScene(now,w,h);
 // Quiet Storm materials are analytic drawings, not cloth physics or isolated vocals.
 function drawVelvet(w,h,bass,mids,highs,still){
   // ponytail: four planes x twelve feather shells x 97 vertices; profile before adding finer nap.
-  const t=still?0:phase,unit=Math.min(w*.46,h*.44),ox=w*(w<760||document.body.classList.contains('visualizer-fullscreen')?.5:.57),oy=h*.48;
+  const t=still?0:phase,unit=Math.min(w*.46,h*.44),ox=w*(w<760?.5:.57),oy=h*.48;
   ctx.save();
   for(let plane=0;plane<4;plane++){
     const angle=-.46+plane*.38+Math.sin(t*.23+plane)*.09,c=Math.cos(angle),s=Math.sin(angle);
@@ -272,10 +280,11 @@ function drawDice(now,w,h,bass,mids,highs,still,live,apple,source,position){
   // Seven fixed poses. One shared map bends face boundaries and pips; no stored mesh or frame history.
   const clamp=value=>Number.isFinite(value)?Math.max(0,Math.min(1,value)):0;
   if(!diceState||diceState.source!==source||diceState.still!==still||diceState.position!==null&&(position<diceState.position-.1||position>diceState.position+2))
-    diceState={source,still,position:null,last:now,age:0,started:false,gate:false,onsets:0,lastPatch:-Infinity,patch:null,bands:[0,0,0],envelope:[0,0,0]};
+    diceState={source,still,position:null,last:now,age:0,started:false,gate:false,onsets:0,lastPatch:-Infinity,patch:null,bands:[0,0,0],envelope:[0,0,0],sway:0,swayBands:[0,0,0]};
   const state=diceState,elapsed=Math.max(0,Math.min(80,now-state.last));state.last=now;state.position=position;
   const levels=[bass,mids,highs].map(clamp),energy=Math.max(...levels);
   if(!apple&&live&&!still){
+    state.sway+=elapsed/1000;state.swayBands=levels.slice();
     // Relative spectral rises rearm above a sustained musical bed, not only after silence.
     const rising=levels.some((value,k)=>value-state.envelope[k]>.025+state.envelope[k]*.12);
     if(!rising)state.gate=false;
@@ -294,7 +303,8 @@ function drawDice(now,w,h,bass,mids,highs,still,live,apple,source,position){
   const age=still?0:apple?Math.max(0,Math.min(30,Number.isFinite(position)?position:0)):state.started?state.age:0;
   const [lo,mid,hi]=apple?[clamp(bass),clamp(mids),clamp(highs)]:state.bands;
   const melt=age?Math.min(1,age/12)*(.45+.55*lo):0;
-  const unit=Math.min(w*.094,h*.09),ox=w*(w<760||document.body.classList.contains('visualizer-fullscreen')?.5:.56),oy=h*.43;
+  const unit=Math.min(w*.094,h*.09),ox=w*(w<760?.5:.56),oy=h*.43;
+  const swayTime=still?0:apple?position:state.sway,swayBands=still?[0,0,0]:apple?[bass,mids,highs]:state.swayBands;
   const arrangement=[[-2.4,-1.9,.58],[-.45,-2.55,.46],[2,-1.55,.65],[-2.15,.65,.52],[0,0,.86],[2.35,1.25,.55],[-.35,2.45,.67]],faces=[];
   for(let i=0;i<arrangement.length;i++){
     const [x,y,size]=arrangement[i],a=.42+i*.71,b=.56+i*1.13,c=i*.39;
@@ -311,7 +321,10 @@ function drawDice(now,w,h,bass,mids,highs,still,live,apple,source,position){
         const field=Math.pow(Math.max(0,1-d/.7),2),decay=Math.max(0,1-patch.age/.55);
         dx*=1-field*decay*.95;dy*=1-field*decay*.95;
       }
-      return [ox+x*unit+(r[0]+dx)*scale,oy+y*unit+(r[1]+dy)*scale,r[2]*scale+i*.03*unit];
+      // A small reversible sway rides the held melt; the same point map moves contours and pips.
+      const swayX=(Math.sin(swayTime*1.1+i*.63)*swayBands[0]+Math.sin(swayTime*.67+i)*swayBands[1]*.5)*unit*.055;
+      const swayY=Math.sin(swayTime*.82+i*.49)*swayBands[2]*unit*.035;
+      return [ox+x*unit+(r[0]+dx)*scale+swayX,oy+y*unit+(r[1]+dy)*scale+swayY,r[2]*scale+i*.03*unit];
     };
     for(const face of diceFaces){
       const normal=rotate(face.n);if(normal[2]<=.001)continue;
@@ -349,7 +362,7 @@ function drawDub(now,w,h,cx,cy,R,bass,mids,highs,still,apple){
   // A paused playback-position instrument stays still; it is not analyzed audio.
   if(apple&&!still&&native.timeline.playing===false&&dubHistory.length){if(sceneTransition){ctx.clearRect(0,0,w,h);ctx.drawImage(dubFeedback,0,0,dubFeedback.width,dubFeedback.height,0,0,w,h);}return;}
   if(!dubFeedback){dubFeedback=document.createElement('canvas');}
-  if(dubFeedback.width!==canvas.width||dubFeedback.height!==canvas.height){dubFeedback.width=canvas.width;dubFeedback.height=canvas.height;}
+  resizeArtBuffer(dubFeedback);
   const feedback=dubFeedback.getContext('2d');
   if(still){ctx.clearRect(0,0,w,h);dubHistory.length=0;dubTransient=0;}
   else{
@@ -389,7 +402,7 @@ function drawDub(now,w,h,cx,cy,R,bass,mids,highs,still,apple){
   ctx.shadowBlur=0;ctx.globalAlpha=.65;
   for(let i=0;i<24;i++){const [x,y]=points[(i*7)%points.length];ctx.beginPath();ctx.arc(x+Math.sin(i+phase)*highs*30,y+Math.cos(i*2-phase)*highs*30,1+highs*5+bass*2,0,Math.PI*2);ctx.fillStyle=i%2?'#55ffe4':'#ff397c';ctx.fill();}
   ctx.restore();
-  feedback.clearRect(0,0,dubFeedback.width,dubFeedback.height);feedback.drawImage(canvas,0,0);
+  captureArt(dubFeedback);
 }
 // Datamosh is a live P-frame-style reconstruction, not corrupted video decoding.
 let moshLast=null,moshKey=0,moshGate=false,moshBandLevel=0,moshTriggerTime=-Infinity,moshEnergy=0,moshBurst=0,moshHit=-Infinity;
@@ -402,8 +415,8 @@ function drawDatamosh(now,w,h,bass,mids,highs,still,apple){
   const fresh=!moshLast;moshLast={source,position,still,now};
   // ponytail: one shared previous-frame canvas, bounded 28x36 block field; use GPU advection only if measured fill-rate warrants it.
   if(!dubFeedback)dubFeedback=document.createElement('canvas');
-  if(dubFeedback.width!==canvas.width||dubFeedback.height!==canvas.height){dubFeedback.width=canvas.width;dubFeedback.height=canvas.height;}
-  const feedback=dubFeedback.getContext('2d'),dpr=canvas.width/w,t=still?0:phase*7;
+  resizeArtBuffer(dubFeedback);
+  const feedback=dubFeedback.getContext('2d'),dpr=dubFeedback.width/w,t=still?0:phase*7;
   const energy=bass*.65+mids*.25+highs*.25;
   moshBurst*=Math.exp(-elapsed/240);
   if(!still&&!apple&&energy-moshEnergy>.08&&now-moshHit>260){moshBurst=Math.min(1,(energy-moshEnergy)*4);moshHit=now;}moshEnergy=energy;
@@ -422,7 +435,7 @@ function drawDatamosh(now,w,h,bass,mids,highs,still,apple){
       ctx.drawImage(dubFeedback,sx*dpr,sy*dpr,bw*dpr,bh*dpr,x*bw,y*bh,bw+.5,bh+.5);
     }
     // Horizontal slice displacement holds old imagery, creating prediction-error smears.
-    for(let i=0;i<5;i++){const sy=(.5+.46*Math.sin(i*2.1+t*.16))*h,sh=Math.min(h-sy,3+highs*18);ctx.globalAlpha=.45+moshBurst*.3;ctx.drawImage(dubFeedback,0,sy*dpr,canvas.width,sh*dpr,Math.sin(i+t)*moshBurst*w*.12,sy,w,sh);}
+    for(let i=0;i<5;i++){const sy=(.5+.46*Math.sin(i*2.1+t*.16))*h,sh=Math.min(h-sy,3+highs*18);ctx.globalAlpha=.45+moshBurst*.3;ctx.drawImage(dubFeedback,0,sy*dpr,dubFeedback.width,sh*dpr,Math.sin(i+t)*moshBurst*w*.12,sy,w,sh);}
     ctx.globalAlpha=1;
   }
   // Collaged pigment planes provide material for the motion vectors to tear apart.
@@ -458,14 +471,14 @@ function drawDatamosh(now,w,h,bass,mids,highs,still,apple){
     ctx.globalAlpha=.14;ctx.fillStyle='#d0cbbb';
     for(let i=0;i<14;i++){const x=(i*83+Math.floor(t*8)*19)%w,y=(i*37+Math.floor(t*4)*11)%h;ctx.fillRect(x,y,2+highs*9,1);}
   }
-  ctx.restore();feedback.clearRect(0,0,dubFeedback.width,dubFeedback.height);feedback.drawImage(canvas,0,0);
+  ctx.restore();captureArt(dubFeedback);
 }
 // Keep two bounded frames: the visible outgoing image and the current incoming drawing.
 function blendScene(now,w,h){
-  if(!document.body.classList.contains('visualizer-fullscreen')||matchMedia('(prefers-reduced-motion: reduce)').matches){sceneTransition=null;return;}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){sceneTransition=null;return;}
   const p=Math.max(0,Math.min(1,(now-sceneTransition.start)/5000));
   if(p>=1){sceneTransition=null;return;}
-  const incoming=transitionNew.getContext('2d');incoming.clearRect(0,0,transitionNew.width,transitionNew.height);incoming.drawImage(canvas,0,0);
+  captureArt(transitionNew);
   const fade=p*p*(3-2*p);
   ctx.clearRect(0,0,w,h);ctx.save();ctx.imageSmoothingEnabled=true;ctx.globalAlpha=1-fade;
   // Blend complete frames: no tiled displacement or visible grid seams.

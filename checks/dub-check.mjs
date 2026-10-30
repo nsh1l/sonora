@@ -25,7 +25,7 @@ set('bad');assert.equal(sandbox.probe().scene,'dub');
 set('orbit');assert.equal(sandbox.probe().length,0);sandbox.frame(1800);set('dub');
 sandbox.frame(1820);assert.equal(sandbox.probe().length,1);
 sandbox.__sonoraNative.generation=2;sandbox.frame(1840);assert.equal(sandbox.probe().length,1);
-resize();assert.equal(sandbox.probe().length,0);
+const retainedDub=sandbox.probe().length;resize();assert.equal(sandbox.probe().length,retainedDub,'resize retains delayed geometry');
 sandbox.frame(1860);reduced=true;const before=images;sandbox.frame(1880);assert.equal(sandbox.probe().length,0);assert.equal(sandbox.probe().transient,0);assert.equal(images-before,1,'reduced mode copies output but must not draw feedback');
 reduced=false;sandbox.__sonoraNative={mode:'apple',generation:3,bands:[0,0,0],rms:0,timeline:{playing:false,position:5,track:'a'}};sandbox.frame(1900);const paused=strokes;sandbox.frame(1920);assert.equal(strokes,paused);
 sandbox.__sonoraNative.timeline.track='b';sandbox.frame(1940);assert.equal(sandbox.probe().length,1);
@@ -41,9 +41,9 @@ assert(blocks.some(x=>x[1]!==x[5]||x[2]!==x[6]),'motion vectors must move previo
 assert(blocks.every(x=>x.slice(1).every(Number.isFinite)),'block bounds must be finite');
 assert.equal(sandbox.probe().length,0,'Datamosh must not grow Dub history');
 set('tide');assert.equal(sandbox.probe().mosh,null);set('datamosh');sandbox.frame(2134);
-sandbox.__sonoraNative.generation=6;copies.length=0;sandbox.frame(2151);assert.equal(copies.filter(x=>x.length===9).length,0,'source change must clear old prediction data');
-resize();assert.equal(sandbox.probe().mosh,null);sandbox.frame(2168);
-reduced=true;copies.length=0;sandbox.frame(2185);assert.equal(copies.filter(x=>x.length===9).length,0,'reduced motion must disable advection and slice tears');assert.equal(sandbox.probe().burst,0);
+sandbox.__sonoraNative.generation=6;copies.length=0;sandbox.frame(2151);assert.equal(copies.filter(x=>x.length===9).length,1,'source change copies only the newly drawn frame, without old prediction blocks');
+const retainedMosh=sandbox.probe().mosh;resize();assert.equal(sandbox.probe().mosh,retainedMosh,'resize retains prediction state');sandbox.frame(2168);
+reduced=true;copies.length=0;sandbox.frame(2185);assert.equal(copies.filter(x=>x.length===9).length,1,'reduced motion copies only the new frame without advection or slice tears');assert.equal(sandbox.probe().burst,0);
 reduced=false;sandbox.__sonoraNative={mode:'apple',generation:7,bands:[0,0,0],rms:0,timeline:{playing:false,position:8,track:'c'}};sandbox.frame(2202);const beforePause=images;sandbox.frame(2219);assert.equal(images,beforePause,'paused Apple timeline must hold its frame');
 nodes.get('#audio').listeners.seeking();assert.equal(sandbox.probe().mosh,null);
 for(const path of ['ios/SONORA/SONORAApp.swift','ios/SONORA/RendererHost.swift'])assert((await Bun.file(new URL('../'+path,import.meta.url)).text()).includes('"datamosh"'));
@@ -78,9 +78,9 @@ down(500,200);up(100,200);assert.equal(sandbox.probe().scene,'bloom','nonfullscr
 fullscreen=true;clock=21000;down(500,200);up(100,200);assert.equal(sandbox.probe().scene,'orbit');assert.equal(sandbox.probe().transition.start,21000);
 copies.length=0;sandbox.frame(23500);
 const fullFrames=copies.filter(a=>a.length===9);
-assert(sandbox.probe().transition&&fullFrames.length===2,'5 second fade must blend exactly two whole frames at midpoint');
-assert.notEqual(fullFrames[0][0],fullFrames[1][0],'outgoing and incoming buffers must both be drawn');
-assert(fullFrames.every(a=>a[1]===0&&a[2]===0&&a[3]===a[0].width&&a[4]===a[0].height&&a[5]===0&&a[6]===0&&a[7]===640&&a[8]===400),'transition must never sample displaced tiles or overdraw tile seams');
+assert(sandbox.probe().transition&&fullFrames.length===3,'5 second fade captures the incoming frame and blends two whole frames at midpoint');
+assert.notEqual(fullFrames[1][0],fullFrames[2][0],'outgoing and incoming buffers must both be drawn');
+assert(fullFrames.slice(1).every(a=>a[1]===0&&a[2]===0&&a[3]===a[0].width&&a[4]===a[0].height&&a[5]===0&&a[6]===0&&a[7]===640&&a[8]===400),'transition must never sample displaced tiles or overdraw tile seams');
 clock=23500;down(100,200);up(500,200);assert.equal(sandbox.probe().scene,'bloom');assert.equal(sandbox.probe().transition.start,23500,'rapid reverse must rebase on current visible frame');
 down(500,100);up(450,400);assert.equal(sandbox.probe().scene,'bloom','vertical gesture must not change pattern');
 down(500,200);up(480,200);assert.equal(sandbox.probe().scene,'bloom','tap/short drag must be ignored');
@@ -88,9 +88,9 @@ down(500,200);art.listeners.pointercancel();up(100,200);assert.equal(sandbox.pro
 down(100,200);up(500,200);assert.equal(sandbox.probe().scene,nodes.get('#scene').options.at(-1).value,'previous wraps to last pattern');
 sandbox.frame(28501);assert.equal(sandbox.probe().transition,null,'fade must finish');
 clock=29000;down(500,200);up(100,200);assert.equal(sandbox.probe().scene,nodes.get('#scene').options[0].value,'next wraps to first pattern');
-resize();assert.equal(sandbox.probe().transition,null,'resize cancels stale-sized frames');
+const retainedTransition=sandbox.probe().transition;resize();assert.equal(sandbox.probe().transition,retainedTransition,'resize retains the running crossfade');
 reduced=true;clock=30000;down(500,200);up(100,200);assert.equal(sandbox.probe().scene,'orbit');assert.equal(sandbox.probe().transition,null,'reduced motion switches without glitch/fade');
-reduced=false;clock=31000;set('tide');fullscreen=false;sandbox.frame(31016);assert.equal(sandbox.probe().transition,null,'exit fullscreen cancels transition');
+reduced=false;clock=31000;set('tide');const exitingTransition=sandbox.probe().transition;fullscreen=false;sandbox.frame(31016);assert.equal(sandbox.probe().transition,exitingTransition,'exit fullscreen keeps the running transition');
 fullscreen=true;reduced=false;
 for(const {value:style} of nodes.get('#scene').options){
   sandbox.__sonoraNative={mode:'apple',generation:20,bands:[0,0,0],rms:0,timeline:{playing:true,position:5,track:'one'}};
@@ -164,7 +164,7 @@ diceCapture(52900);sandbox.__sonoraNative.bands=[1,1,1];sandbox.__sonoraNative.t
 reduced=true;const reducedDice=diceCapture(53000);assert.equal(reducedDice,idle,'reduced motion removes accumulated melt and patch');
 reduced=false;sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53100),idle,'motion preference reset clears the trigger');
 sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53200);assert(sandbox.diceProbe().started);set('bloom');set('dice');sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53250),idle,'style change clears melt');
-sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53260);resize();sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53300),idle,'resize clears melt');
+sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53260);const retainedDice=sandbox.diceProbe().age;resize();sandbox.__sonoraNative.bands=[0,0,0];assert(sandbox.diceProbe().age===retainedDice&&diceCapture(53300)!==idle,'resize retains melt');
 sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53400);sandbox.__sonoraNative.generation++;sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53500),idle,'generation clears melt');
 sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53600);sandbox.__sonoraNative.timeline.track='next';sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53700),idle,'track change clears melt');
 sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53800);nodes.get('#audio').listeners.seeking();sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53900),idle,'seek clears melt');
