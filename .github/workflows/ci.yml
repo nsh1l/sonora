@@ -4,7 +4,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Pin the bun version: src/app.js is committed byte-for-byte, and the bundle check compares
       # a fresh build against it, so a different bun codegen would fail the gate spuriously.
       - uses: oven-sh/setup-bun@v2
