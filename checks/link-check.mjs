@@ -5,7 +5,10 @@ import vm from 'node:vm';
 // clearing and catalog coverage, executed against the real inline renderer in a small DOM.
 // No network: SC.Widget and Mixcloud postMessage traffic are stubs, and no script tag ever executes.
 const html = await Bun.file(new URL('../index.html', import.meta.url)).text();
-const renderer = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
+// The renderer moved out of index.html in the phase-1 split; load the classic script sources in page order.
+const readSrc=name=>Bun.file(new URL('../'+name,import.meta.url)).text();
+const css=await Bun.file(new URL('../src/app.css',import.meta.url)).text();
+const renderer=(await Promise.all(['src/ui.js','src/audio.js',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.js`),'src/main.js','src/link.js'].map(readSrc))).join('\n');
 
 class Element {
   constructor(){this.listeners={};this.textContent='';this.disabled=false;this.hidden=false;this.value='';this.files=[];this.children=[];this.attributes={};}
@@ -84,7 +87,7 @@ assert.equal(t('link.clear'),'Close link');
 assert.match(html,/data-i18n="link\.load">Load link<\/button>/);
 assert.match(html,/data-i18n="link\.clear" hidden>Close link<\/button>/);
 assert.match(html,/aria-label="SoundCloud or Mixcloud link" data-i18n-aria-label="link\.input"/);
-assert.match(html,/\.sonora-shell\.sonora-local \.tools #linkLoad/,'link UI must be hidden in the native shell');
+assert.match(css,/\.sonora-shell\.sonora-local \.tools #linkLoad/,'link UI must be hidden in the native shell');
 assert(!renderer.includes('innerHTML'),'link glue must never touch innerHTML');
 assert.equal(linkUrl.placeholder,t('link.placeholder'),'placeholder must resolve through the catalog');
 

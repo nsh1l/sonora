@@ -14,8 +14,9 @@ assert.equal(t('native.procedural', {artist:'<img onerror=bad> · '}), '<img one
 assert.equal(t('native.procedural', {artist:'$&{artist}'}), '$&{artist}Procedural art, not audio analysis.');
 assert.equal(t('native.procedural', Object.create({artist:'inherited'})), '{artist}Procedural art, not audio analysis.');
 const html = await read('index.html');
+const srcNames = ['src/ui.js', 'src/audio.js', ...['bloom', 'orbit', 'cymatic', 'tide', 'velvet', 'enso', 'dice', 'dub', 'datamosh'].map(s => `src/styles/${s}.js`), 'src/main.js', 'src/link.js', 'src/fullscreen.js', 'src/adoption.js'];
 const used = new Set();
-for (const source of [html, await read('native-bridge.js'), await read('pwa.mjs')]) {
+for (const source of [html, ...await Promise.all(srcNames.map(read)), await read('native-bridge.js'), await read('pwa.mjs')]) {
   for (const match of source.matchAll(/\bt\('([^']+)'/g)) used.add(match[1]);
 }
 // Each static binding must be a text-only leaf and exactly match its no-JS fallback.
@@ -66,7 +67,7 @@ assert(project.includes(`${nativeBuildFile} = {isa = PBXBuildFile; fileRef = ${n
 assert(project.match(/isa = PBXResourcesBuildPhase; files = \(([^)]+)\)/)?.[1].includes(nativeBuildFile), 'native strings are bundled resources');
 const nav = html.match(/<nav class="public-links">([\s\S]*?)<\/nav>/)?.[1] ?? '';
 assert(nav.includes('data-i18n="links.privacy"') && nav.includes('data-i18n="links.support"'), 'public links use English web catalog');
-assert(html.includes("document.querySelector('.public-links')"), 'policy nav joins shared fullscreen inert background');
+assert((await read('src/fullscreen.js')).includes("document.querySelector('.public-links')"), 'policy nav joins shared fullscreen inert background');
 assert((await read('sw.js')).includes("sonora-pwa-v37"));
 assert((await read('README.md')).includes('ios/SONORA/en.lproj/Localizable.strings'));
 console.log(`PASS: i18n ${used.size}/${Object.keys(en).length} keys; native Privacy/Support English resources packaged; public links localized/inert in immersive modes`);

@@ -3,7 +3,9 @@ import vm from 'node:vm';
 import {mount,assertInactive,assertActive} from './fullscreen-check.mjs';
 const html=await Bun.file(new URL('../index.html',import.meta.url)).text();
 assert.equal(html.match(/<h2 id="creditsTitle">([\s\S]*?)<\/h2>/)[1].replace(/<[^>]+>/g,''),'SONORA — A living instrument for sound');
-for(const text of ['Concept & creative direction','So1loh / Always Yesterday Party','Development assistance','Hermes agent / Codex','role="dialog" aria-modal="true" aria-labelledby="creditsTitle"','filter:url(#creditsWarp)','in="SourceGraphic" in2="noise"','x="-15%" y="-20%" width="130%" height="140%"']) assert(html.includes(text),text);
+for(const text of ['Concept & creative direction','So1loh / Always Yesterday Party','Development assistance','Hermes agent / Codex','role="dialog" aria-modal="true" aria-labelledby="creditsTitle"','in="SourceGraphic" in2="noise"','x="-15%" y="-20%" width="130%" height="140%"']) assert(html.includes(text),text);
+const creditsCss=await Bun.file(new URL('../src/app.css',import.meta.url)).text();
+assert(creditsCss.includes('filter:url(#creditsWarp)'),'credits warp filter is styled in src/app.css');
 const key=(ui,key,shiftKey=false)=>{let prevented=false;ui.events.get('keydown')({key,shiftKey,preventDefault(){prevented=true;}});return prevented;};
 for(const mode of ['native','unsupported','rejected','race']){
   const ui=mount(mode),get=s=>ui.nodes.get(s),trigger=get('#creditsTrigger'),dialog=get('#creditsDialog'),close=get('#creditsClose');
@@ -32,7 +34,10 @@ const add=ui.document.addEventListener;
 ui.document.addEventListener=(name,fn)=>{const previous=ui.events.get(name);add(name,event=>{previous?.(event);fn(event);});};
 const sandbox={document:ui.document,SONORA:window.SONORA,SONORA_I18N:window.SONORA_I18N,matchMedia:()=>({matches:reduced}),ResizeObserver:class{observe(){}},requestAnimationFrame(){rafCalls++;},performance:{now:()=>clock},devicePixelRatio:1,URL:{},Uint8Array,Math};sandbox.window=sandbox;
 vm.createContext(sandbox);
-vm.runInContext([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1]+`\nthis.frame=draw;this.fft=values=>{__sonoraNative=null;analyser={getByteFrequencyData(){}};data=new Uint8Array(512);data.fill(values[0],1,14);data.fill(values[1],14,92);data.fill(values[2],92,240);};`,sandbox);
+// The renderer moved out of index.html in the phase-1 split; load the classic script sources in page order.
+const readSrc=name=>Bun.file(new URL('../'+name,import.meta.url)).text();
+const renderer=(await Promise.all(['src/ui.js','src/audio.js',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.js`),'src/main.js','src/link.js'].map(readSrc))).join('\n');
+vm.runInContext(renderer+`\nthis.frame=draw;this.fft=values=>{__sonoraNative=null;analyser={getByteFrequencyData(){}};data=new Uint8Array(512);data.fill(values[0],1,14);data.fill(values[1],14,92);data.fill(values[2],92,240);};`,sandbox);
 const audio=ui.document.querySelector('#audio'),scale=()=>Number(get('#creditsDisplacement').getAttribute('scale')),noise=()=>get('#creditsNoise').getAttribute('baseFrequency');
 get('#creditsTrigger').emit('click');
 for(const values of [[255,0,0],[0,255,0],[0,0,255]]){

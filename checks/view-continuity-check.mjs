@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
 const html=await Bun.file(new URL('../index.html',import.meta.url)).text();
-const renderer=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
+// The renderer moved out of index.html in the phase-1 split; load the classic script sources in page order.
+const readSrc=name=>Bun.file(new URL('../'+name,import.meta.url)).text();
+const renderer=(await Promise.all(['src/ui.js','src/audio.js',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.js`),'src/main.js','src/link.js'].map(readSrc))).join('\n');
 let width=640,height=400,now=0,reduced=false,fullscreen=false;
 const canvases=[];
 function makeCanvas(){

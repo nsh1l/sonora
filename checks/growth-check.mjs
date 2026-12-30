@@ -2,24 +2,21 @@ import {strict as assert} from 'node:assert';
 import vm from 'node:vm';
 
 // Static adoption contract for the growth layer: ?scene= deep link, Share frame, Record clip, link-preview meta.
-// The adoption code lives in its own <script type="module"> block: the mock harnesses that execute the last
-// classic renderer block never run it, and deferred module execution guarantees setStyle exists before the
+// The adoption code lives in its own ES module file src/adoption.js: the mock harnesses that execute the
+// classic renderer sources never run it, and deferred module execution guarantees setStyle exists before the
 // deep link applies. shortcut: static source contract only; live share-sheet and MediaRecorder behavior stays
 // a parent-side browser follow-up, not faked here.
 const read = name => Bun.file(new URL('../' + name, import.meta.url)).text();
-const [html, i18n, build, sw] = await Promise.all([read('index.html'), read('i18n.js'), read('build.mjs'), read('sw.js')]);
+const [html, i18n, build, sw, css] = await Promise.all([read('index.html'), read('i18n.js'), read('build.mjs'), read('sw.js'), read('src/app.css')]);
 
-const classic = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
-const renderer = classic.at(-1);
-const growthMatch = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].find(match => match[1].includes('shareFrame'));
-assert(growthMatch, 'the adoption code must live in its own module block');
-const growth = growthMatch[1];
+const renderer = (await Promise.all(['src/ui.js', 'src/audio.js', ...['bloom', 'orbit', 'cymatic', 'tide', 'velvet', 'enso', 'dice', 'dub', 'datamosh'].map(s => `src/styles/${s}.js`), 'src/main.js', 'src/link.js'].map(read))).join('\n');
+const growth = await read('src/adoption.js');
 // Parse guard: no mock harness executes this block, so prove it at least compiles.
 new vm.Script(growth);
 
-// Isolation and ordering: the renderer stays the last classic block; the growth module follows it.
-assert.ok(renderer.includes('window.SONORA.setStyle=(value)=>'), 'the renderer must remain the last classic script block for the mock harnesses');
-assert.ok(growthMatch.index > html.indexOf('window.SONORA.setStyle=(value)=>'), 'the growth block must be placed after the main renderer block');
+// Isolation and ordering: the renderer stays classic scripts; the growth module follows the renderer script tag.
+assert.ok(renderer.includes('window.SONORA.setStyle=(value)=>'), 'the renderer must keep the scene switch for the mock harnesses');
+assert.ok(html.indexOf('src="src/adoption.js"') > html.indexOf('src="src/main.js"'), 'the growth module must be placed after the main renderer script');
 
 // (a) Deep link: parsed once, strictly allow-listed, applied through the existing scene switch.
 assert.ok(growth.includes("new URLSearchParams(location.search).get('scene')"), 'the deep link must parse ?scene= once via URLSearchParams');
@@ -40,7 +37,7 @@ assert.ok(order.every(index => index >= 0) && order[0] < order[1] && order[1] < 
 // (c) Record clip: 30 fps canvas capture plus an additive audio tap, MIME preference, 30 s cap, pressed toggle.
 assert.match(html, /<button class="file-btn" id="recordClip" type="button" aria-pressed="false" data-i18n="record\.clip">Record clip<\/button>/);
 assert.match(renderer, /analyser\.connect\(ac\.destination\);recordDest=ac\.createMediaStreamDestination\(\);source\.connect\(recordDest\);/, 'record audio must come from a MediaStreamAudioDestinationNode added after the audible path');
-assert.ok(renderer.includes('let analyser,data,recordDest,'), 'recordDest must join the module analyser state');
+assert.ok(renderer.includes('let analyser,data,recordDest;'), 'recordDest must join the module analyser state');
 assert.ok(renderer.includes('window.SONORA.recordTracks=()=>recordDest?recordDest.stream.getAudioTracks():[]'), 'record audio must be exposed only through the recordTracks accessor');
 assert.match(growth, /'video\/mp4'[\s\S]{0,30}'video\/webm;codecs=vp9,opus'[\s\S]{0,30}'video\/webm'/, 'MIME choice must prefer mp4, then vp9/opus webm, then webm');
 assert.ok(growth.includes('MediaRecorder.isTypeSupported(mime)') && growth.includes("download='sonora-clip.'+type[1]"), 'the recorded file name must follow the chosen MIME type');
@@ -98,7 +95,7 @@ function rules(css) {
   return walk(null);
 }
 const all = [];
-for (const block of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) all.push(...rules(block[1].replace(/\/\*[\s\S]*?\*\//g, '')));
+all.push(...rules(css.replace(/\/\*[\s\S]*?\*\//g, '')));
 const critical = part => /(^|[^A-Za-z0-9_-])(canvas|#art|#audio|audio)([^A-Za-z0-9_-]|$)/.test(part);
 for (const rule of all) {
   if (!rule.decls || (rule.sel ?? '').startsWith('@')) continue;

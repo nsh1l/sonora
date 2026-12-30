@@ -10,7 +10,9 @@ const document={querySelector(s){if(!nodes.has(s))nodes.set(s,node());return nod
 const sandbox={document,SONORA:{},requestAnimationFrame:()=>{},ResizeObserver:class{constructor(f){resize=f}observe(){}},matchMedia:()=>({matches:reduced}),devicePixelRatio:1,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},Uint8Array,Math,performance:{now:()=>clock}};sandbox.window=sandbox;
 vm.createContext(sandbox);
 vm.runInContext(await Bun.file(new URL('../i18n.js',import.meta.url)).text(),sandbox);
-const code=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
+// The renderer moved out of index.html in the phase-1 split; load the classic script sources in page order.
+const readSrc=name=>Bun.file(new URL('../'+name,import.meta.url)).text();
+const code=(await Promise.all(['src/ui.js','src/audio.js',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.js`),'src/main.js','src/link.js'].map(readSrc))).join('\n');
 // Observe the real transient mesh without adding production debug state.
 const instrumented=code.replace('faces.sort((a,b)=>a.depth-b.depth);','faces.sort((a,b)=>a.depth-b.depth);globalThis.inspectDice(faces);');
 sandbox.inspectDice=faces=>{mesh=faces};

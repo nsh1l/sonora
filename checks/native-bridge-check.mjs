@@ -58,8 +58,11 @@ globalThis.ResizeObserver=class{observe(){}};globalThis.requestAnimationFrame=()
 globalThis.URL.createObjectURL=()=>'blob:track';globalThis.URL.revokeObjectURL=()=>{};
 let resumes=0;globalThis.AudioContext=class{constructor(){this.destination={};}createMediaElementSource(){return {connect(){}}}createMediaStreamDestination(){return {stream:{getAudioTracks:()=>[]}}}createAnalyser(){return {context:this,frequencyBinCount:512,connect(){},getByteFrequencyData(){}}}async resume(){resumes++;}};
 const html=await Bun.file(new URL('../index.html',import.meta.url)).text();
-const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];if(!scripts.length)throw Error('inline browser renderer missing');
-eval(scripts.at(-1)[1]+'\nglobalThis.__sonoraTestDraw=draw;');
+const css=await Bun.file(new URL('../src/app.css',import.meta.url)).text();
+// The renderer moved out of index.html in the phase-1 split; load the classic script sources in page order.
+const readSrc=name=>Bun.file(new URL('../'+name,import.meta.url)).text();
+const renderer=(await Promise.all(['src/ui.js','src/audio.js',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.js`),'src/main.js','src/link.js'].map(readSrc))).join('\n');
+eval(renderer+'\nglobalThis.__sonoraTestDraw=draw;');
 const picker=elements.get('audioFile');picker.files=[{name:'kept-local.mp3',type:'audio/mpeg'}];picker.fire('change');
 if(elements.get('trackName').textContent!=='kept-local'||elements.get('play').disabled)throw Error('existing browser-local audio flow regressed');
 // File managers may report aliases, a container MIME, no type or a generic type; none are rejected.
@@ -73,7 +76,7 @@ for(const [name,type] of [['song.mp3','audio/mpeg'],['song.aac','audio/aac'],['s
 
 // Native Local File must use the same selected-file audio path and leave no playback behind on a source switch.
 SONORA.setShell();SONORA.setPayload({mode:'local',generation:1});
-if(!bodyClasses.has('sonora-local')||SONORA.snapshot().mode!=='local'||!html.includes('.sonora-shell.sonora-local .transport')||!html.includes('.sonora-shell.sonora-local .tools'))throw Error('native local controls are hidden');
+if(!bodyClasses.has('sonora-local')||SONORA.snapshot().mode!=='local'||!css.includes('.sonora-shell.sonora-local .transport')||!css.includes('.sonora-shell.sonora-local .tools'))throw Error('native local controls are hidden');
 picker.files=[{name:'native-song.mp3',type:'audio/mpeg'}];picker.fire('change');
 elements.get('play').fire('click');await new Promise(r=>setTimeout(r,0));
 if(audio.paused||resumes!==1||elements.get('trackName').textContent!=='native-song')throw Error('native local file did not use shared playback');

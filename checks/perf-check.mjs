@@ -5,6 +5,7 @@ import {strict as assert} from 'node:assert';
 // @media(prefers-reduced-motion:no-preference), so under reduce none of this motion applies at all.
 // shortcut: static source contract only; a live headless-Chrome pacing probe stays a parent-side browser follow-up, not faked here.
 const html = await Bun.file(new URL('../index.html', import.meta.url)).text();
+const css = await Bun.file(new URL('../src/app.css', import.meta.url)).text();
 
 // Brace walker: rules become {sel, decls, media}; @keyframes become {sel, frames:[{sel,decls}], media}.
 function rules(css) {
@@ -38,7 +39,7 @@ function rules(css) {
 }
 
 const all = [];
-for (const block of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) all.push(...rules(block[1].replace(/\/\*[\s\S]*?\*\//g, '')));
+all.push(...rules(css.replace(/\/\*[\s\S]*?\*\//g, '')));
 const gated = rule => (rule.media ?? '').includes('prefers-reduced-motion:no-preference');
 
 // (1) Entrance: three staggered steps, bounded total, fill mode so the text is visible afterwards.

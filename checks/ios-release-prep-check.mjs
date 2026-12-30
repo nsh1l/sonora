@@ -1,20 +1,20 @@
 import {strict as assert} from 'node:assert';
 
 const read = path => Bun.file(new URL(`../${path}`, import.meta.url)).text();
-const [app, host, bridge, html, project, info, privacy, workflow, build, server, worker, support, policy] = await Promise.all([
-  'ios/SONORA/SONORAApp.swift','ios/SONORA/RendererHost.swift','native-bridge.js','index.html',
+const [app, host, bridge, html, css, ui, project, info, privacy, workflow, build, server, worker, support, policy] = await Promise.all([
+  'ios/SONORA/SONORAApp.swift','ios/SONORA/RendererHost.swift','native-bridge.js','index.html','src/app.css','src/ui.js',
   'ios/SONORA.xcodeproj/project.pbxproj','ios/SONORA/Info.plist','ios/SONORA/PrivacyInfo.xcprivacy',
   '.github/workflows/ios-release-prep.yml','build.mjs','server.mjs','sw.js','support.html','privacy.html'
 ].map(read));
 
 assert.match(app, /Text\("Local File"\)\.tag\(RendererMode\.local\)/);
 assert.match(app, /if spotify\.isConfigured/);
-assert.match(html, /\.sonora-shell\.sonora-local \.transport/);
-assert.match(html, /\.sonora-shell\.sonora-local \.tools/);
-assert.match(html, /\.sonora-shell\.sonora-local \.tools input\[type=file\]\{position:absolute;inset:0;width:100%;height:44px/);
+assert.match(css, /\.sonora-shell\.sonora-local \.transport/);
+assert.match(css, /\.sonora-shell\.sonora-local \.tools/);
+assert.match(css, /\.sonora-shell\.sonora-local \.tools input\[type=file\]\{position:absolute;inset:0;width:100%;height:44px/);
 assert.match(html, /for="audioFile"/);
 assert.match(html, /id="play"[\s\S]*id="seek"/);
-assert.match(html, /window\.SONORA\.releaseLocal=\(\)=>\{audio\.pause\(\);audio\.removeAttribute\('src'\);audio\.load\(\);if\(objectURL\)\{URL\.revokeObjectURL\(objectURL\)/);
+assert.match(ui, /window\.SONORA\.releaseLocal=\(\)=>\{audio\.pause\(\);audio\.removeAttribute\('src'\);audio\.load\(\);if\(objectURL\)\{URL\.revokeObjectURL\(objectURL\)/);
 assert.match(bridge, /latest\.mode === 'local' && next\?\.mode !== 'local'\) global\.SONORA\.releaseLocal/);
 assert.match(host, /generation \+= 1\s+audio\.stop\(\)[\s\S]*mode = next[\s\S]*case \.local: send/);
 assert.match(host, /case \.idle, \.local, \.spotify: return/);

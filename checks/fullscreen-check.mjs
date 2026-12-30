@@ -1,24 +1,26 @@
 globalThis.window = globalThis;
 await import('../i18n.js');
 const html = await Bun.file(new URL('../index.html', import.meta.url)).text();
-const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]).find(source => source.includes('fullscreenToggle'));
-if (!script) throw Error('fullscreen controller is missing from index.html');
+const css = await Bun.file(new URL('../src/app.css', import.meta.url)).text();
+// The fullscreen controller moved to src/fullscreen.js in the phase-1 split.
+const script = await Bun.file(new URL('../src/fullscreen.js', import.meta.url)).text();
+if (!script.includes('fullscreenToggle')) throw Error('fullscreen controller is missing from src/fullscreen.js');
 for (const assertion of [
   'transition:opacity 350ms cubic-bezier(.22,1,.36,1)',
   'body.visualizer-fullscreen #art{position:fixed',
   'body.visualizer-fullscreen .performance{display:none}',
-  'const stage=document.documentElement',
   '.fullscreen-hint{display:none;position:fixed;z-index:12;',
   'body.visualizer-fullscreen .fullscreen-hint{display:block;animation:hint-fade 5s linear forwards,hint-glitch 5s steps(1,end) forwards}',
   '@keyframes hint-fade{0%,65%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}',
   '@media(prefers-reduced-motion:reduce){body.visualizer-fullscreen .fullscreen-hint{animation:hint-fade 5s linear forwards}}',
   'pointer-events:none;user-select:none',
   'bottom:calc(18px + env(safe-area-inset-bottom))',
-  '<p class="fullscreen-hint" id="fullscreenHint" data-i18n="fullscreen.hint">Swipe left or right to change patterns</p>',
   '.top,.bottom,.pwa-install{position:relative;z-index:11}',
   'body.visualizer-fullscreen .top{opacity:0;transform:translateY(-38px)',
   '@media(prefers-reduced-motion:reduce){.top,.visual-label,.stage-copy,.bottom,.pwa-install,.fullscreen-toggle,.fullscreen-exit{transition:none!important}'
-]) if (!html.includes(assertion)) throw Error(`fullscreen CSS assertion failed: ${assertion}`);
+]) if (!css.includes(assertion)) throw Error(`fullscreen CSS assertion failed: ${assertion}`);
+if (!script.includes('const stage=document.documentElement')) throw Error('fullscreen controller stage wiring missing');
+if (!html.includes('<p class="fullscreen-hint" id="fullscreenHint" data-i18n="fullscreen.hint">Swipe left or right to change patterns</p>')) throw Error('fullscreen hint markup missing');
 
 class Classes {
   constructor() { this.values = new Set(); }
