@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Run checks in parallel
+        run: |
+          fail=0
+          for f in checks/*.mjs; do
+            bun "$f" & 
+          done
+          for job in $(jobs -p); do wait "$job" || fail=1; done
+          exit $fail
+      - run: bun build.mjs
