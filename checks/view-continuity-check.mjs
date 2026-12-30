@@ -18,7 +18,7 @@ vm.runInContext(renderer+`\nthis.frame=draw;this.probe=()=>({phase,scene,dice:di
 const art=get('#art'),audio=get('#audio');resize();
 sandbox.__sonoraNative={mode:'microphone',generation:1,bands:[.8,.6,.7],rms:.65,timeline:{position:0,track:'mic'}};
 const frame=t=>{now=t;art.calls.length=0;sandbox.frame(t);return art.calls.slice()};
-const styles=['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet'];
+const styles=['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet','enso'];
 for(const style of styles){
   sandbox.SONORA.setStyle(style);width=640;height=400;fullscreen=false;resize();
   for(let t=100;t<=1000;t+=100)frame(t+styles.indexOf(style)*10000);
@@ -43,17 +43,17 @@ for(const style of styles){
   assert.equal(returned.art.join(','),initialArt,style+' keeps artwork coordinates on exit');
   assert.equal(returned.view[0],Math.min(900/640,420/400),style+' keeps square aspect under uniform fit');
   assert.equal(returned.feedback,feedback,style+' keeps feedback on exit');
-  assert.equal(returned.dice,dice,style+' keeps melt on exit');
+  assert.equal(returned.dice,dice,style+' keeps Dice movement on exit');
   assert.equal(returned.mosh,beforeExit.mosh,style+' keeps current prediction on exit');
   const phase=returned.phase;frame(1083+styles.indexOf(style)*10000);
   assert(sandbox.probe().phase>phase,style+' keeps animating after exit');
   if(style==='dub')assert(sandbox.probe().history.length>=history,'Dub resumes delayed geometry');
   if(style==='datamosh')assert.equal(sandbox.probe().key,key,'Datamosh retains pigment without a new onset');
   if(style==='tide')assert(sandbox.probe().tide.length>0,'Tide retains positive memory');
-  if(style==='dice')assert(sandbox.probe().dice.age>0,'Dice retains positive melt');
+  if(style==='dice')assert(sandbox.probe().dice.time>0,'Dice retains movement');
   const repeated=sandbox.probe();resize();assert.equal(sandbox.probe().phase,repeated.phase,'repeated callback is harmless');
   sandbox.devicePixelRatio=2;resize();const dense=sandbox.probe();
-  assert.equal(dense.phase,repeated.phase,style+' keeps phase during DPR resize');assert.equal(dense.feedback,repeated.feedback,style+' keeps feedback identity at DPR2');assert.equal(dense.mosh,repeated.mosh,style+' keeps prediction at DPR2');assert.equal(dense.dice,repeated.dice,style+' keeps melt at DPR2');
+  assert.equal(dense.phase,repeated.phase,style+' keeps phase during DPR resize');assert.equal(dense.feedback,repeated.feedback,style+' keeps feedback identity at DPR2');assert.equal(dense.mosh,repeated.mosh,style+' keeps prediction at DPR2');assert.equal(dense.dice,repeated.dice,style+' keeps Dice movement at DPR2');
   const camera=art.calls.filter(c=>c[0]==='camera').at(-1);assert(camera&&camera[1]===camera[4],'uniform camera must not stretch either axis');
   if(style==='dub'||style==='datamosh')assert(dense.feedback.calls.some(c=>c[0]==='image'),'DPR resize must copy old feedback pixels');
   sandbox.devicePixelRatio=1;resize();
@@ -65,14 +65,14 @@ frame(92500);assert.equal(sandbox.probe().transition.start,90000);
 fullscreen=false;width=900;height=420;resize();assert.equal(sandbox.probe().transition,transition);
 frame(94000);assert.equal(sandbox.probe().transition,transition,'exit must not cancel a running crossfade');
 frame(95000);assert.equal(sandbox.probe().transition,null,'transition still ends on its original elapsed-time deadline');sandbox.devicePixelRatio=1;resize();
-// A sustained note leaves melt nearly saturated, while the live pose still sways.
+// Sustained sound keeps moving dice through view changes.
 sandbox.SONORA.setStyle('dice');width=640;height=400;resize();
 let t=100000;for(let i=0;i<400;i++)frame(t+=80);
-const saturated=sandbox.probe().dice;assert(saturated.age>=29&&saturated.bands[0]>.9);
+const moving=sandbox.probe().dice;assert(moving.time>0);
 const geometry=()=>frame(t+=80).filter(x=>x[0]==='point').slice(0,80).map(x=>x.slice(1));
-const first=geometry(),second=geometry();assert.notDeepEqual(second,first,'Dice sways after melt saturation');
-sandbox.__sonoraNative.bands=[0,0,0];const quiet=geometry();assert.notDeepEqual(quiet,second,'live band changes sway');
+const first=geometry(),second=geometry();assert.notDeepEqual(second,first,'Dice moves under sustained sound');
+sandbox.__sonoraNative.bands=[0,0,0];const quiet=geometry();assert.deepEqual(quiet,second,'silence holds Dice');
 reduced=true;const still=geometry();assert.deepEqual(geometry(),still,'reduced motion holds Dice geometry');
 reduced=false;sandbox.__sonoraNative.bands=[.8,.6,.7];geometry();
-sandbox.__sonoraNative.generation++;geometry();assert(sandbox.probe().dice.age<1,'source generation still resets Dice');
-console.log('PASS: all eight styles retain coordinates, phase, state identity and active drawing through portrait fullscreen and wide return; Dub/Datamosh buffers and histories persist, Dice sways after saturated melt and reduced motion freezes');
+sandbox.__sonoraNative.generation++;geometry();assert(sandbox.probe().dice.time<1,'source generation still resets Dice');
+console.log('PASS: all nine styles retain coordinates, phase, state identity and active drawing through portrait fullscreen and wide return; Dub/Datamosh buffers and histories persist, Dice moves with sound and reduced motion freezes');

@@ -56,7 +56,7 @@ const audio=elements.get('audio');Object.assign(audio,{paused:true,currentTime:0
 const bodyClasses=new Set();globalThis.document={body:{classList:{contains:n=>bodyClasses.has(n),toggle:(n,on)=>on?bodyClasses.add(n):bodyClasses.delete(n)}},querySelector:s=>elements.get(s.slice(1)),createElementNS:()=>new Element()};
 globalThis.ResizeObserver=class{observe(){}};globalThis.requestAnimationFrame=()=>0;globalThis.devicePixelRatio=1;globalThis.__sonoraReducedMotion=false;globalThis.matchMedia=()=>({matches:globalThis.__sonoraReducedMotion});
 globalThis.URL.createObjectURL=()=>'blob:track';globalThis.URL.revokeObjectURL=()=>{};
-let resumes=0;globalThis.AudioContext=class{constructor(){this.destination={};}createMediaElementSource(){return {connect(){}}}createAnalyser(){return {context:this,frequencyBinCount:512,connect(){},getByteFrequencyData(){}}}async resume(){resumes++;}};
+let resumes=0;globalThis.AudioContext=class{constructor(){this.destination={};}createMediaElementSource(){return {connect(){}}}createMediaStreamDestination(){return {stream:{getAudioTracks:()=>[]}}}createAnalyser(){return {context:this,frequencyBinCount:512,connect(){},getByteFrequencyData(){}}}async resume(){resumes++;}};
 const html=await Bun.file(new URL('../index.html',import.meta.url)).text();
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];if(!scripts.length)throw Error('inline browser renderer missing');
 eval(scripts.at(-1)[1]+'\nglobalThis.__sonoraTestDraw=draw;');

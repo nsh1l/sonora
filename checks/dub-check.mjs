@@ -14,7 +14,7 @@ const code=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
 // Observe the real transient mesh without adding production debug state.
 const instrumented=code.replace('faces.sort((a,b)=>a.depth-b.depth);','faces.sort((a,b)=>a.depth-b.depth);globalThis.inspectDice(faces);');
 sandbox.inspectDice=faces=>{mesh=faces};
-vm.runInContext(instrumented+`\nthis.probe=()=>({scene,length:dubHistory.length,transient:dubTransient,taps:dubHistory.map(x=>x.now),mosh:moshLast,burst:moshBurst,key:moshKey,triggerTime:moshTriggerTime,transition:sceneTransition});this.frame=draw;this.diceDefinitions={faces:diceFaces,pips:dicePips};this.diceFrame=drawDice;this.diceProbe=()=>diceState&&({age:diceState.age,started:diceState.started,onsets:diceState.onsets,patch:diceState.patch,source:diceState.source,softness:diceState.bands.slice()});this.materialFrames={velvet:drawVelvet};`,sandbox);
+vm.runInContext(instrumented+`\nthis.probe=()=>({scene,length:dubHistory.length,transient:dubTransient,taps:dubHistory.map(x=>x.now),mosh:moshLast,burst:moshBurst,key:moshKey,triggerTime:moshTriggerTime,transition:sceneTransition});this.frame=draw;this.diceDefinitions={faces:diceFaces,pips:dicePips};this.diceFrame=drawDice;this.diceProbe=()=>diceState;this.stepDice=stepDice;this.diceBodies=diceBodies;this.materialFrames={velvet:drawVelvet,enso:drawEnso};`,sandbox);
 const set=sandbox.SONORA.setStyle;
 set('dub');assert.equal(sandbox.probe().scene,'dub');
 sandbox.__sonoraNative={mode:'microphone',generation:1,bands:[.8,.5,.7],rms:.6,timeline:{position:0,track:''}};
@@ -112,7 +112,7 @@ reduced=false;resize();sandbox.__sonoraNative.timeline.position=5;assert.equal(c
 sandbox.__sonoraNative={mode:'microphone',generation:41,bands:[0,0,0],rms:0,timeline:{position:0,track:''}};reduced=true;const silent=capture(36600);sandbox.__sonoraNative.bands=[.8,.7,.9];assert.notEqual(capture(36700),silent,'real bands must change nodal geometry even at fixed phase');
 assert(html.includes('<option value="cymatic">Cymatic</option>'));
 for(const path of ['ios/SONORA/SONORAApp.swift','ios/SONORA/RendererHost.swift'])assert((await Bun.file(new URL('../'+path,import.meta.url)).text()).includes('"cymatic"'));
-// Dice are fixed-pose sculptures; inspect Canvas paint and the transient shared mapping.
+// Dice move and rotate as rigid faces; inspect paint and shared pip mapping.
 fullscreen=false;reduced=false;set('dice');assert.equal(nodes.get('#scene').value,'dice');
 nodes.get('#scene').listeners.change({target:{value:'bloom'}});assert.equal(sandbox.probe().scene,'bloom');
 nodes.get('#scene').listeners.change({target:{value:'dice'}});assert.equal(sandbox.probe().scene,'dice');
@@ -130,76 +130,65 @@ function assertDiceInk(){
   for(const paint of dicePaint){const [r,g,b,a]=rgba(paint.ink);assert(a>0&&a<=.035);assert(['39,137,127','182,245,212','255,145,123'].includes([r,g,b].join(',')));}
   for(const line of diceLines){const [r,g,b,a]=rgba(line.ink);assert(a>0&&a<=.56);assert(line.width>0&&line.width<=.85);assert(['182,245,212','255,145,123'].includes([r,g,b].join(',')));}
   const pips=dicePaint.filter(p=>p.path.length===12),rings=diceLines.filter(p=>p.path.length===12);
-  assert(pips.length>0);assert.equal(rings.length,pips.length);
-  for(let i=0;i<pips.length;i++)assert.deepEqual(rings[i].path,pips[i].path);
-  assert.equal(diceLines.length,mesh.length+pips.length,'one contour per face, no echo');
+  assert(pips.length>0);assert(rings.length>=pips.length);
+  for(let i=0;i<pips.length;i++)assert.deepEqual(rings.at(-pips.length+i).path,pips[i].path);
+  assert(diceLines.filter(p=>p.path.length===32).length>=mesh.length,'current face contours are present');
 }
 const diceCapture=now=>{dicePaint=[];diceLines=[];sandbox.frame(now);const result=JSON.stringify({fills:dicePaint,lines:diceLines});assertDiceInk();assert(dicePaint.length>0&&dicePaint.length<=21*7);assert(dicePaint.every(p=>p.path.every(xy=>xy.every(Number.isFinite))));dicePaint=null;return result;};
-const dicePoint=(die,u=0,v=0)=>{const f=mesh.find(f=>f.i===die);assert(f);return f.point(u,v).slice(0,2)};
 sandbox.__sonoraNative={mode:'microphone',generation:51,bands:[0,0,0],rms:0,timeline:{position:0,track:''}};
-const idle=diceCapture(37000),fixedNormals=mesh.map(f=>[f.i,f.face.value,...f.normal]);diceCapture(42000);assert.equal(sandbox.diceProbe().age,0,'idle silence never starts melting');assert.equal(diceCapture(42100),idle,'no input stays still');
-sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(42200);assert(sandbox.diceProbe().started&&sandbox.diceProbe().onsets===1,'real sound starts melt');
-for(let t=42280;t<47000;t+=80)diceCapture(t);
-const aged=diceCapture(47000);assert.notEqual(aged,idle,'elapsed live time evolves non-rigid geometry');assert.deepEqual(mesh.map(f=>[f.i,f.face.value,...f.normal]),fixedNormals,'poses never roll');
-const stableOnsets=sandbox.diceProbe().onsets;diceCapture(52000);assert.equal(sandbox.diceProbe().onsets,stableOnsets,'sustained sound does not retrigger');
-sandbox.__sonoraNative.bands=[0,0,0];diceCapture(52080);const afterSilence=diceCapture(52160);assert.notEqual(afterSilence,idle,'silence after trigger retains sag');
-const bandBase=dicePoint(4),bandSeed=vm.runInContext('JSON.stringify(diceState)',sandbox),bandResults=[];
-for(const bands of [[1,0,0],[0,1,0],[0,0,1]]){vm.runInContext(`diceState=JSON.parse(${JSON.stringify(bandSeed)})`,sandbox);sandbox.__sonoraNative.bands=bands;diceCapture(52240);bandResults.push(JSON.stringify(mesh.map(f=>f.point(.37,.29))));}
-assert.equal(new Set(bandResults).size,3,'bass, mids, treble independently reshape material');assert.notDeepEqual(dicePoint(4),bandBase);
-// A third separated onset restores one patch. Compare the same geometry with its patch removed.
-sandbox.__sonoraNative.bands=[0,0,0];diceCapture(52500);sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(52600);
-sandbox.__sonoraNative.bands=[0,0,0];diceCapture(52700);sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(52800);
-const patch=sandbox.diceProbe().patch;assert(patch&&patch.center&&patch.age<.55,'rare event selects a visible surface');
-// The nearest visible face is the one selected for the restoration field.
-const near=mesh.filter(f=>f.i===patch.die).sort((a,b)=>b.normal[2]-a.normal[2])[0];
-const local=patch.center.map((n,k)=>n-near.face.n[k]),u=local.reduce((s,n,k)=>s+n*near.face.u[k],0),v=local.reduce((s,n,k)=>s+n*near.face.v[k],0);
-const affected=near.point(u,v),sameDieFar=near.point(-u,-v),far=mesh.find(f=>f.i!==patch.die).point(0,0);
-patch.age=.55;const affectedBase=near.point(u,v),sameDieFarBase=near.point(-u,-v),farBase=mesh.find(f=>f.i!==patch.die).point(0,0);
-assert(Math.hypot(affected[0]-affectedBase[0],affected[1]-affectedBase[1])>.01,'tiny local area visibly recovers');
-assert.deepEqual(sameDieFar,sameDieFarBase,'distant surface on the same die is untouched');
-assert.deepEqual(far,farBase,'distant die is untouched');
-for(const [time,bands] of [[52810,[0,0,0]],[52820,[.7,0,0]],[52830,[0,0,0]],[52840,[.7,0,0]]]){sandbox.__sonoraNative.bands=bands;diceCapture(time);}
-assert.equal(sandbox.diceProbe().onsets,6);assert.equal(sandbox.diceProbe().patch,patch,'cooldown blocks another restoration on close attacks');
-diceCapture(52900);sandbox.__sonoraNative.bands=[1,1,1];sandbox.__sonoraNative.timeline.position=0; // microphone remains live
-reduced=true;const reducedDice=diceCapture(53000);assert.equal(reducedDice,idle,'reduced motion removes accumulated melt and patch');
-reduced=false;sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53100),idle,'motion preference reset clears the trigger');
-sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53200);assert(sandbox.diceProbe().started);set('bloom');set('dice');sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53250),idle,'style change clears melt');
-sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53260);const retainedDice=sandbox.diceProbe().age;resize();sandbox.__sonoraNative.bands=[0,0,0];assert(sandbox.diceProbe().age===retainedDice&&diceCapture(53300)!==idle,'resize retains melt');
-sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53400);sandbox.__sonoraNative.generation++;sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53500),idle,'generation clears melt');
-sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53600);sandbox.__sonoraNative.timeline.track='next';sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53700),idle,'track change clears melt');
-sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(53800);nodes.get('#audio').listeners.seeking();sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(53900),idle,'seek clears melt');
+const idle=diceCapture(37000);assert.equal(diceCapture(37100),idle,'silence holds dice');
+sandbox.__sonoraNative.bands=[.7,.3,.2];diceCapture(37200);const moving=diceCapture(37300);assert.notEqual(moving,idle,'real bands drive movement and rotation');
+const trail=sandbox.diceProbe().afterimages;assert(trail.length>=2&&trail.length<=3,'moving Dice retains bounded timed afterimages');assert(trail[0].stamp<trail.at(-1).stamp,'afterimages are genuinely time delayed');assert.notDeepEqual(trail[0].shapes[0].edge,trail.at(-1).shapes[0].edge,'afterimages depict different positions');
+const retained=sandbox.diceProbe().time;resize();assert.equal(sandbox.diceProbe().time,retained,'resize retains movement');
+reduced=true;const reducedDice=diceCapture(37400);assert.equal(diceCapture(37500),reducedDice,'reduced motion holds dice');
+reduced=false;sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(37600),idle,'motion preference reset');
+sandbox.__sonoraNative.bands=[.7,0,0];diceCapture(37700);sandbox.__sonoraNative.generation++;sandbox.__sonoraNative.bands=[0,0,0];assert.equal(diceCapture(37800),idle,'source change resets movement');
 sandbox.__sonoraNative={mode:'apple',generation:50,bands:[0,0,0],rms:0,timeline:{playing:false,position:5,track:'dice'}};
-const dice=diceCapture(54000);assert.equal(diceCapture(59000),dice,'paused Apple Dice holds despite wall clock');
-sandbox.__sonoraNative.timeline.position=15;assert.notEqual(diceCapture(59100),dice,'Apple position drives deterministic melt');
-sandbox.__sonoraNative.timeline.position=5;assert.equal(diceCapture(59200),dice,'Apple seeks recompute from position');
-reduced=true;const stillDice=diceCapture(59300);sandbox.__sonoraNative.timeline.position=25;assert.equal(diceCapture(59400),stillDice,'reduced motion removes Apple melt');
+const dice=diceCapture(54000);assert.equal(diceCapture(59000),dice,'paused Apple Dice holds');
+sandbox.__sonoraNative.timeline.position=15;assert.notEqual(diceCapture(59100),dice,'Apple position drives procedural movement');
+sandbox.__sonoraNative.timeline.position=5;assert.equal(diceCapture(59200),dice,'Apple seeks recompute deterministically');
+reduced=true;const stillDice=diceCapture(59300);sandbox.__sonoraNative.timeline.position=25;assert.equal(diceCapture(59400),stillDice,'reduced motion freezes Apple');
 reduced=false;resize();sandbox.__sonoraNative.timeline.position=5;assert.equal(diceCapture(59500),dice,'Apple resize is deterministic');
-// Browser local analyser uses the same real-band trigger, with paused sound rejected.
 vm.runInContext('this.diceLocal=(paused,fill)=>{__sonoraNative=null;audio.src="blob:dice-local";audio.paused=paused;analyser={getByteFrequencyData(){}};data=new Uint8Array(512);data.fill(fill,1,14);};',sandbox);
-sandbox.diceLocal(true,255);assert.equal(diceCapture(59600),idle,'paused local analyser data cannot trigger');
-sandbox.diceLocal(false,255);diceCapture(59700);assert(sandbox.diceProbe().started,'playing local sound triggers melting');
-for(let t=59780;t<=60420;t+=80)diceCapture(t);
-const localHeld=diceCapture(60500);nodes.get('#audio').paused=true;assert.equal(diceCapture(65500),localHeld,'local pause holds the melted shape');
-// Relative spectral attacks must work over a continuous bed: silence is not required to rearm.
-vm.runInContext('resetDice()',sandbox);let bedClock=0;
-const bedFrame=bands=>{sandbox.diceFrame(bedClock,640,400,...bands,false,true,false,'continuous-bed',bedClock/1000);bedClock+=80;};
-for(let i=0;i<50;i++)bedFrame([.4,.18,.08]);
-assert.equal(sandbox.diceProbe().onsets,1,'steady notes do not manufacture attacks');
-for(let pulse=0;pulse<6;pulse++){for(let i=0;i<4;i++)bedFrame([.4,.18,.8]);for(let i=0;i<10;i++)bedFrame([.4,.18,.08]);}
-assert.equal(sandbox.diceProbe().onsets,7,'treble attacks rearm above unbroken bass');
-assert(sandbox.diceProbe().patch,'real relative rises can produce local recovery without a silent gap');
-const softened=Array.from(sandbox.diceProbe().softness);for(let i=0;i<12;i++)bedFrame([0,0,0]);
-assert(Array.from(sandbox.diceProbe().softness).every((v,k)=>v>=softened[k]),'quieter bands never reform the whole sculpture');
-// Sweep maximum deformation on portrait and landscape; contours, pips and shared edges stay finite and fitted.
-for(const [w,h] of [[320,560],[390,300],[1440,780],[844,300]]){
-  dicePaint=[];diceLines=[];sandbox.diceFrame(60000,w,h,1,1,1,false,true,true,'apple:test',30);
+sandbox.diceLocal(true,255);assert.equal(diceCapture(59600),idle,'paused local analyser cannot move dice');
+sandbox.diceLocal(false,255);diceCapture(59700);const localMoving=diceCapture(59800);assert.notEqual(localMoving,idle,'playing local sound moves dice');
+nodes.get('#audio').paused=true;assert.equal(diceCapture(65500),localMoving,'local pause holds dice');
+// A free body changes heading without wall or object contact.
+const curved=[{x:0,y:0,r:.2,vx:1,vy:0}];
+for(let i=0;i<60;i++)sandbox.stepDice(curved);
+assert(curved[0].y>.1&&curved[0].vy>.2,'free trajectory curves');
+// Exercise the actual solver: approaching bodies exchange momentum, separating ones do not.
+const pair=[{x:-.49,y:0,r:.5,vx:1,vy:0},{x:.49,y:0,r:.5,vx:-1,vy:0}];
+sandbox.stepDice(pair);assert(pair[0].vx<0&&pair[1].vx>0,'dice bounce apart');
+assert(Math.hypot(pair[1].x-pair[0].x,pair[1].y-pair[0].y)>=1-1e-9,'collision resolves overlap');
+const wall=[{x:2.49,y:0,r:.5,vx:1,vy:0}];sandbox.stepDice(wall);assert(wall[0].vx<0&&wall[0].x<=2.5,'wall reverses velocity');
+const bodies=sandbox.diceBodies();let contacts=0;
+for(let step=0;step<3600;step++){
+  const before=bodies.map(b=>[b.vx,b.vy]);sandbox.stepDice(bodies);
+  for(const b of bodies)assert(Math.abs(b.x)+b.r<=3+1e-9&&Math.abs(b.y)+b.r<=3+1e-9,'collision proxies stay in box');
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+    const a=bodies[i],b=bodies[j],distance=Math.hypot(a.x-b.x,a.y-b.y);
+    assert(distance>=a.r+b.r-.04,'bounded proxy overlap');
+    if(distance<a.r+b.r+.02&&(before[i][0]!==a.vx||before[i][1]!==a.vy))contacts++;
+  }
+}
+assert(contacts>0,'initial arrangement produces real collisions');
+// The box itself translates and tilts with the deterministic artwork clock.
+function boxAt(position){dicePaint=[];diceLines=[];sandbox.diceFrame(60000,320,560,1,1,1,false,true,true,'apple:box',position);const box=diceLines.find(line=>line.path.length===4).path;dicePaint=null;return box;}
+const box0=boxAt(0),box5=boxAt(5);assert.notDeepEqual(box0,box5,'box moves');
+assert.notEqual(box5[0][1],box5[1][1],'box tilts');assert.deepEqual(boxAt(0),box0,'box seek is deterministic');
+// Sweep rotations on portrait and landscape; contours and pips remain fitted.
+for(const [w,h] of [[320,560],[390,300],[1440,780],[844,300]]) for(const position of [0,1,5,15,30,100]){
+  dicePaint=[];diceLines=[];sandbox.diceFrame(60000,w,h,1,1,1,false,true,true,'apple:test',position);
   assert(mesh.length>=7&&mesh.length<=21);assert.equal(new Set(mesh.map(f=>f.i)).size,7);
   assert(mesh.every((f,j)=>f.normal[2]>.001&&(!j||mesh[j-1].depth<=f.depth)),'front faces, far-to-near');
   let paint=0;
   for(const f of mesh){
     assert(mesh.filter(g=>g.i===f.i).length<=3);
     const face=dicePaint[paint++];assert.equal(face.path.length,32);
-    assert(face.path.every(([x,y])=>x>0&&x<w&&y>0&&y<h),'fitted curved contours');
+    const unit=Math.min(w*.075,h*.075),t=position%30,ox=w*.5+unit*.24*Math.sin(t*.37),oy=h*.48+unit*.2*Math.sin(t*.29),angle=.12*Math.sin(t*.31),cos=Math.cos(angle),sin=Math.sin(angle);
+    assert(face.path.every(([x,y])=>{const dx=(x-ox)/unit,dy=(y-oy)/unit;return Math.abs(dx*cos+dy*sin)<=3+1e-8&&Math.abs(-dx*sin+dy*cos)<=3+1e-8&&x>=0&&x<=w&&y>=0&&y<=h;}),'dice remain within moving box and viewport');
+    assert(diceLines.find(line=>line.path.length===4).path.every(([x,y])=>x>=0&&x<=w&&y>=0&&y<=h),'moving box fits viewport');
     for(let side=0;side<4;side++)for(let j=0;j<8;j++){
       const t=j/8,u=side===0?-1+2*t:side===1?1:side===2?1-2*t:-1,v=side===0?-1:side===1?-1+2*t:side===2?1:1-2*t;
       assert(face.path[side*8+j].every((n,k)=>Math.abs(n-f.point(u,v)[k])<1e-8),'outline shares face map');
@@ -260,10 +249,33 @@ for(const style of ['velvet']){
   }
   assert.equal(sandbox.probe().length,0);assert.equal(sandbox.probe().mosh,null,'new materials use no histories');
 }
+// Actual Ensō Canvas2D paint: one stroke-led ink circle, no fills; Apple is timeline art, silence/pause hold.
+const ensoPaint=(drawFrame,bounds=[-40,680,-40,440])=>{material=[];drawFrame();const trace=material;material=null;
+  assert(trace.every(p=>p.op==='stroke'&&p.path.every(xy=>xy.every(Number.isFinite))),'Ensō paints finite stroke geometry only');
+  assert(trace.every(p=>Number.isFinite(p.alpha)&&p.alpha>0&&p.alpha<=1),'Ensō ink stays translucent');
+  assert(trace.every(p=>p.path.every(([x,y])=>x>=bounds[0]&&x<=bounds[1]&&y>=bounds[2]&&y<=bounds[3])),'Ensō stays viewport-bounded');
+  return trace;};
+const ensoGeom=trace=>JSON.stringify(trace.map(p=>p.path));
+const ensoFrame=t=>ensoPaint(()=>sandbox.frame(t));
+reduced=false;
+nodes.get('#scene').listeners.change({target:{value:'enso'}});
+sandbox.__sonoraNative={mode:'apple',generation:65,bands:[0,0,0],rms:0,timeline:{playing:false,position:120,duration:0,track:'enso'}};
+clock=60000;const ensoPaused=ensoGeom(ensoFrame(60000));clock=60040;assert.equal(ensoGeom(ensoFrame(60040)),ensoPaused,'paused Apple Ensō holds its stroke');
+sandbox.__sonoraNative.timeline.position=180;clock=60080;assert.notEqual(ensoGeom(ensoFrame(60080)),ensoPaused,'seek recomputes the Ensō stroke');
+reduced=true;clock=60120;const ensoFrozen=ensoGeom(ensoFrame(60120));sandbox.__sonoraNative.timeline.position=200;clock=60160;assert.equal(ensoGeom(ensoFrame(60160)),ensoFrozen,'reduced motion holds the partial Ensō stroke');
+reduced=false;
+sandbox.__sonoraNative={mode:'microphone',generation:66,bands:[0,0,0],rms:0,timeline:{position:0,track:''}};
+clock=60200;assert.equal(ensoGeom(ensoFrame(60200)),'[]','silence holds the brush before any stroke');
+sandbox.__sonoraNative.bands=[.7,.6,.5];for(let t=60220;t<=63200;t+=100){clock=t;sandbox.frame(t);}
+clock=63220;assert(ensoFrame(63220).length>=3,'live audio advances the brush');
+for(const [w,h] of [[320,560],[390,300],[1440,780],[844,300]]){
+  const trace=ensoPaint(()=>sandbox.materialFrames.enso(w,h,.7,.6,.5,false,false,true,0),[-w*.1,w*1.1,-h*.1,h*1.1]);
+  assert(trace.every(p=>p.path.every(([x,y])=>x>=-w*.1&&x<=w*1.1&&y>=-h*.1&&y<=h*1.1)),'Ensō remains fitted across viewports');
+}
 reduced=false;set('velvet');set('satin');assert.equal(sandbox.probe().scene,'velvet','removed style must be rejected');
 assert(!html.includes('drawSatinRibbon')&&!html.includes('value="satin"'),'removed renderer and option must stay absent');
-assert.deepEqual(nodes.get('#scene').options.map(o=>o.value),['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet']);
-for(const [id,label] of [['velvet','Velvet']]){
+assert.deepEqual(nodes.get('#scene').options.map(o=>o.value),['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet','enso']);
+for(const [id,label] of [['velvet','Velvet'],['enso','Ensō']]){
   assert(html.includes(`<option value="${id}">${label}</option>`));assert(swift.includes(`Text("${label}").tag("${id}")`));
 }
 assert.deepEqual(JSON.parse('['+code.match(/if\(!\[([^\]]+)\]\.includes\(value\)/)[1].replaceAll("'",'"')+']'),styles,'browser guard and shared catalog agree');
@@ -325,6 +337,6 @@ assert(host.includes('let frameRate: Int')&&host.includes('controller.setFrameRa
 assert(host.includes('window.SONORA.setFrameRate(frameRate); window.SONORA.setPayload(payload)')&&host.includes('"frameRate": frameRate'),'pageReady applies validated pending frame rate');
 console.log('PASS: 24fps scheduled Canvas draws, phase speed, independent reduced motion:',JSON.stringify(counts));
 console.log('PASS: validated browser/native 0/24 toggle, reset/idempotent gate, bounded stalls without backlog, deterministic paused Apple art, unchanged source/seek fps and five-second capped crossfade; fitted Velvet geometry');
-console.log('PASS: Velvet actual Canvas2D traces: finite viewport-bounded surfaces, fixed 52 fills and radial shading; independent bass/mid/high response, deterministic Apple pause/time/seek, reduced-motion freeze with live bands, stateless resize/source, eight-style browser/native ordering and bidirectional full-cycle wrap; shared all-style transition lifecycle checks retained');
-console.log('PASS: Dice real-sound onset, bounded elapsed melt, independent bands, sparse local recovery, pause/source/seek/reduced-motion reset, deterministic Apple timeline; translucent ink, fitted curved contours, shared pip mapping, fixed poses and bounded faces');
+console.log('PASS: Velvet actual Canvas2D traces: finite viewport-bounded surfaces, fixed 52 fills and radial shading; independent bass/mid/high response, deterministic Apple pause/time/seek, reduced-motion freeze with live bands, stateless resize/source, nine-style browser/native ordering and bidirectional full-cycle wrap; Ensō stroke-led ink circle holds on pause/silence/reduced motion and recomputes on Apple seek; shared all-style transition lifecycle checks retained');
+console.log('PASS: Dice audio-driven bounded movement, pause/reset/reduced-motion, deterministic Apple seeking, translucent fitted faces and attached pips');
 console.log('PASS: Cymatic bounded finite powder geometry, band response, Apple pause/timeline/reduced motion, stateless resize and native routing; all destinations cancel transitions on native source/track/timeline and browser seeking; fullscreen swipe direction/wrap/gesture rejection, 5s whole-frame crossfade without tiled sampling, rapid reversal and lifecycle cancellation; Datamosh 40–250Hz onset, sustained-note suppression, hysteresis/cooldown, browser Hz mapping, silence/no Apple false triggers; Datamosh bounded block advection, source/reset/reduced motion and native routing; Dub feedback, delayed ribbons, bounded history, shared routing, reset, reduced motion, paused Apple art, and native source wiring');

@@ -10,10 +10,27 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#080b12">
 <title>SONORA — living sound</title>
+<meta property="og:title" content="SONORA">
+<meta property="og:description" content="Bring a track. Watch it become something else.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sonora.alwaysyesterday.party/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:dark;--ink:#f2f3f4;--dim:#a3acb6;--void:#080b12;--panel:#111722;--line:#293342;--mint:#b6f5d4;--coral:#ff917b;--blue:#98b8ff;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--void);color:var(--ink);min-height:100vh;selection-background-color:var(--mint);selection-color:var(--void)}button,input{font:inherit}button{color:inherit}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mint);outline-offset:3px}.shell{min-height:100vh;display:grid;grid-template-rows:66px minmax(410px,1fr) auto;max-width:1800px;margin:auto;padding:0 34px}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.12em}.brand{font-weight:760;letter-spacing:.22em}.brand span{color:var(--mint)}.tag{color:var(--dim);letter-spacing:.04em;font-size:11px}.stage{position:relative;min-height:430px;display:grid;place-items:center;overflow:hidden}.stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 25%,rgba(8,11,18,.24) 75%,var(--void) 120%)}canvas{position:absolute;width:100%;height:100%;inset:0}.stage-copy{position:relative;z-index:1;text-align:center;pointer-events:none}.stage-copy h1{font-size:clamp(38px,7vw,88px);letter-spacing:-.065em;line-height:.94;font-weight:530;margin:0}.stage-copy p{color:#c2ccd4;font-size:13px;margin:18px 0 0;letter-spacing:.03em}.visual-label{position:absolute;z-index:2;left:0;top:24px;color:#b1bcc7;font-size:11px;letter-spacing:.12em}.visual-label:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coral);margin-right:9px}.bottom{display:grid;grid-template-columns:minmax(190px,1fr) minmax(280px,2fr) minmax(190px,1fr);gap:24px;align-items:center;padding:19px 0 24px;border-top:1px solid var(--line)}.track{min-width:0}.track-name{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-sub{font-size:11px;color:var(--dim);margin-top:5px}.transport{display:grid;gap:13px}.controls{display:flex;align-items:center;justify-content:center;gap:18px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer}.icon-btn:hover:not(:disabled){border-color:var(--mint);color:var(--mint)}.icon-btn:disabled{opacity:.4;cursor:not-allowed}.play{width:48px;height:48px;background:var(--mint);color:#101810;border:0}.play:hover:not(:disabled){background:#d2ffe4;color:#101810}.icon-btn svg{width:17px;height:17px;fill:currentColor}.seek{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:10px;color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}.seek input{width:100%;accent-color:var(--mint);cursor:pointer}.tools{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:12px}#sampleTrack{flex-basis:100%;min-height:44px}.select-wrap{position:relative}.select-wrap:after{content:"⌄";position:absolute;right:10px;top:7px;color:var(--dim);pointer-events:none}.select-wrap select{appearance:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:9px 26px 9px 11px;color:var(--ink);font-size:11px}.file-btn{border:1px solid var(--line);background:transparent;padding:9px 12px;border-radius:4px;font-size:11px;cursor:pointer;white-space:nowrap}.file-btn:hover{border-color:var(--mint);color:var(--mint)}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.hint{color:var(--dim);font-size:11px;line-height:1.5;text-align:right;max-width:none;flex-basis:100%}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:760px){.shell{padding:0 18px;grid-template-rows:56px minmax(330px,1fr) auto}.tag{font-size:11px}.stage{min-height:350px}.bottom{grid-template-columns:1fr 1fr;gap:17px}.track{grid-column:1/-1}.transport{grid-column:1/-1;grid-row:2}.tools{grid-column:1/-1;grid-row:3;justify-content:space-between}.hint{text-align:left;max-width:none}.visual-label{top:16px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 </style>
-<style>#frameRate[aria-pressed="true"]{color:var(--mint);border-color:var(--mint);background:#182a27}.sonora-shell .transport,.sonora-shell .tools,.sonora-shell .stage-copy{display:none}.sonora-shell.sonora-local .transport,.sonora-shell.sonora-local .tools{display:grid}.sonora-shell.sonora-local .tools{position:relative;justify-content:stretch;grid-template-columns:1fr}.sonora-shell.sonora-local .tools #sampleTrack,.sonora-shell.sonora-local .tools #frameRate,.sonora-shell.sonora-local .tools .select-wrap,.sonora-shell.sonora-local .tools .sr-only,.sonora-shell.sonora-local .tools .hint{display:none}.sonora-shell.sonora-local .tools label[for="audioFile"]{min-height:44px;display:grid;place-items:center;font-size:14px}.sonora-shell.sonora-local .tools input[type=file]{position:absolute;inset:0;width:100%;height:44px;opacity:0;cursor:pointer}.sonora-shell.sonora-local .bottom{display:grid;gap:12px}.sonora-shell .shell{min-height:100dvh;grid-template-rows:56px minmax(220px,1fr) auto}.sonora-shell .stage{min-height:220px}.sonora-shell .bottom{display:block}.sonora-shell .track-name,.sonora-shell .track-sub{white-space:normal}.sonora-spotify #art,.sonora-spotify .stage-copy{display:none}</style>
+<style>#frameRate[aria-pressed="true"]{color:var(--mint);border-color:var(--mint);background:#182a27}.sonora-shell .transport,.sonora-shell .tools,.sonora-shell .stage-copy{display:none}.sonora-shell.sonora-local .transport,.sonora-shell.sonora-local .tools{display:grid}.sonora-shell.sonora-local .tools{position:relative;justify-content:stretch;grid-template-columns:1fr}.sonora-shell.sonora-local .tools #sampleTrack,.sonora-shell.sonora-local .tools #frameRate,.sonora-shell.sonora-local .tools .select-wrap,.sonora-shell.sonora-local .tools .sr-only,.sonora-shell.sonora-local .tools .hint,.sonora-shell.sonora-local .tools #linkUrl,.sonora-shell.sonora-local .tools #linkLoad,.sonora-shell.sonora-local .tools #linkClear{display:none}.sonora-shell.sonora-local .tools label[for="audioFile"]{min-height:44px;display:grid;place-items:center;font-size:14px}.sonora-shell.sonora-local .tools input[type=file]{position:absolute;inset:0;width:100%;height:44px;opacity:0;cursor:pointer}.sonora-shell.sonora-local .bottom{display:grid;gap:12px}.sonora-shell .shell{min-height:100dvh;grid-template-rows:56px minmax(220px,1fr) auto}.sonora-shell .stage{min-height:220px}.sonora-shell .bottom{display:block}.sonora-shell .track-name,.sonora-shell .track-sub{white-space:normal}.sonora-spotify #art,.sonora-spotify .stage-copy{display:none}</style>
+<style>
+/* Link source: the official SoundCloud/Mixcloud embed stays small and unobtrusive in the stage's lower-right. */
+.link-url{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 12px;border-radius:4px;font-size:12px;min-height:44px;width:min(300px,56vw)}
+.link-url::placeholder{color:var(--dim)}
+.link-url:hover{border-color:var(--mint)}
+#linkLoad,#linkClear{min-height:44px}
+.link-widget{position:absolute;z-index:3;right:clamp(18px,4vw,68px);bottom:clamp(14px,4vh,40px);width:min(380px,46vw);min-width:260px;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+.link-widget iframe{display:block;width:100%;height:150px;border:0}
+@media(max-width:760px){.link-widget{left:12px;right:12px;bottom:12px;width:auto}}
+</style>
 <style>
 /* The artwork, not a headline, owns the room. */
 .stage-copy{position:absolute;left:clamp(18px,4vw,68px);bottom:clamp(32px,7vh,88px);text-align:left;z-index:2;max-width:min(390px,55%)}
@@ -47,9 +64,24 @@
 @media(prefers-reduced-motion:reduce){.credits-text{filter:none}}
 .stage:has(#performanceEdit[aria-pressed="true"]) #art{touch-action:none;cursor:grab}.performance{position:absolute;z-index:12;top:16px;right:calc(clamp(18px,4vw,68px) + 56px);font-size:12px}.performance[hidden],.performance-controls[hidden]{display:none}.performance-toggle,.performance-controls button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:9px 12px;cursor:pointer}.performance-toggle:hover,.performance-controls button:hover{border-color:var(--mint)}.performance-controls{position:fixed;right:clamp(18px,4vw,68px);top:132px;width:min(260px,calc(100vw - 36px));max-height:calc(100dvh - 150px);overflow:auto;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;display:grid;gap:10px}.performance-controls label{display:grid;gap:4px}.performance-controls input{width:100%;accent-color:var(--mint);min-height:32px}.performance-controls button[aria-pressed="true"]{color:var(--mint);border-color:var(--mint)}.performance-help{color:var(--dim);line-height:1.4;margin:0}body.visualizer-fullscreen .performance{display:none}body.visualizer-fullscreen .performance-controls{top:calc(122px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));max-height:calc(100dvh - 140px - env(safe-area-inset-top))}body.credits-open .performance{visibility:hidden;pointer-events:none}@media(max-width:760px){.performance{right:74px}.performance-controls{right:18px;top:122px}}
 </style>
+<style>
+@media(prefers-reduced-motion:no-preference){
+/* One-time hero entrance; the data-enter attribute is removed after the motion budget so no later display change can replay it. */
+.stage-copy[data-enter] h1 span:nth-of-type(1){animation:hero-rise 600ms cubic-bezier(.22,1,.36,1) both}
+.stage-copy[data-enter] h1 span:nth-of-type(2){animation:hero-rise 600ms cubic-bezier(.22,1,.36,1) 200ms both}
+.stage-copy[data-enter] p{animation:hero-rise 500ms cubic-bezier(.22,1,.36,1) 600ms both}
+@keyframes hero-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+/* Shared hover-lift and press micro-interactions; .fullscreen-toggle/.fullscreen-exit keep their existing 350ms transform transition. */
+.icon-btn,.play,.file-btn,.performance-toggle,.performance-controls button,.credits-trigger,.credits-close,#frameRate,#sampleTrack{transition:transform 150ms cubic-bezier(.22,1,.36,1)}
+.icon-btn:hover:not(:disabled),.play:hover:not(:disabled),.file-btn:hover:not(:disabled),.performance-toggle:hover:not(:disabled),.performance-controls button:hover:not(:disabled),.fullscreen-toggle:hover:not(:disabled),.fullscreen-exit:hover:not(:disabled),.credits-trigger:hover:not(:disabled),.credits-close:hover:not(:disabled),#frameRate:hover:not(:disabled),#sampleTrack:hover:not(:disabled){transform:translateY(-1px)}
+.icon-btn:active:not(:disabled),.play:active:not(:disabled),.file-btn:active:not(:disabled),.performance-toggle:active:not(:disabled),.performance-controls button:active:not(:disabled),.fullscreen-toggle:active:not(:disabled),.fullscreen-exit:active:not(:disabled),.credits-trigger:active:not(:disabled),.credits-close:active:not(:disabled),#frameRate:active:not(:disabled),#sampleTrack:active:not(:disabled){transform:translateY(1px)}
+body.visualizer-fullscreen .fullscreen-exit:hover{transform:translateY(-1px)}
+body.visualizer-fullscreen .fullscreen-exit:active{transform:translateY(1px)}
+}
+</style>
 </head>
 <body>
-<!-- THESIS: A track becomes a changing drawing, not a spectrum meter or decorative halo. OWN-WORLD: Midnight field, ink-like color planes, spectral threads, mint playback signal, coral state lamp. STORY: Choose audio, listen, and move among eight different visual instruments. FIRST VIEWPORT: The artwork occupies the entire stage; a small title rests in its lower-left quiet zone and transport lives in the bottom rail. FORM: Independent generative visual instrument, not a reproduction of G-Force. FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
+<!-- THESIS: A track becomes a changing drawing, not a spectrum meter or decorative halo. OWN-WORLD: Midnight field, ink-like color planes, spectral threads, mint playback signal, coral state lamp. STORY: Choose audio, listen, and move among nine different visual instruments. FIRST VIEWPORT: The artwork occupies the entire stage; a small title rests in its lower-left quiet zone and transport lives in the bottom rail. FORM: Independent generative visual instrument, not a reproduction of G-Force. FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
 <main class="shell">
 <header class="top"><div class="brand">S<span>O</span>NORA</div><div class="tag" data-i18n="brand.tagline">A living instrument for sound</div></header>
 <section class="stage" aria-label="Audio visualization" data-i18n-aria-label="stage.label">
@@ -59,6 +91,7 @@
 <button class="fullscreen-toggle" id="fullscreenToggle" type="button" aria-label="Enter visualizer fullscreen" data-i18n-aria-label="fullscreen.enter" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg><span class="sr-only" data-i18n="fullscreen.label">Fullscreen visualizer</span></button>
 <button class="fullscreen-exit" id="fullscreenExit" type="button" aria-label="Exit visualizer fullscreen" data-i18n-aria-label="fullscreen.exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h2v4h4v2H6zm6 10h2v4h4v2h-6zm6-8h-4V4h6v6h-2zM4 14h2v4h4v2H4z"/></svg><span class="sr-only" data-i18n="fullscreen.exitLabel">Exit fullscreen</span></button>
 <div class="performance" id="performance" hidden><button class="performance-toggle" id="performanceToggle" type="button" aria-controls="performanceControls" aria-expanded="false" data-i18n="performance.open">Performance</button><div class="performance-controls" id="performanceControls" hidden><label for="performanceDensity"><span data-i18n="performance.density">Density</span><input id="performanceDensity" type="range" min="1" max="3" step="1" value="2"></label><label for="performanceRelease"><span data-i18n="performance.release">Release / afterglow</span><input id="performanceRelease" type="range" min="1" max="3" step="1" value="2"></label><button id="performanceEdit" type="button" aria-pressed="false" data-i18n="performance.move">Move composition</button><button id="performanceHold" type="button" aria-pressed="false" data-i18n="performance.hold">Hold shape</button><p class="performance-help" data-i18n="performance.help">Move: drag artwork or use arrow keys on Move composition. Hold keeps live color and detail.</p></div></div>
+<div class="link-widget" id="linkWidget" hidden></div>
 <p class="fullscreen-hint" id="fullscreenHint" data-i18n="fullscreen.hint">Swipe left or right to change patterns</p>
 </section>
 <footer class="bottom">
@@ -68,7 +101,7 @@
 <button class="icon-btn play" id="play" aria-label="Play" data-i18n-aria-label="transport.play" disabled><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
 <button class="icon-btn" id="forward" aria-label="Skip to end" data-i18n-aria-label="transport.end" disabled><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM5 6v12l10-6z"/></svg></button>
 </div><label class="seek"><span id="current">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek" data-i18n-aria-label="transport.seek" disabled><span id="duration">0:00</span></label></div>
-<div class="tools"><button class="file-btn" id="frameRate" type="button" aria-pressed="false">24fps</button><button class="file-btn" id="sampleTrack" type="button">▶ So1loh — September 14</button><label class="file-btn" for="audioFile" data-i18n="audio.choose">＋ Choose audio</label><input id="audioFile" type="file" accept="audio/*,.mp3,.aac,.m4a,.mp4,.wav,.wave,.flac,.ogg,.oga,.opus,.webm,.weba,audio/mpeg,audio/aac,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/flac,audio/x-flac,audio/ogg,audio/opus,audio/webm,video/mp4,video/webm"><label class="sr-only" for="scene" data-i18n="style.label">Visual style</label><div class="select-wrap"><select id="scene"><option value="bloom">Bloom</option><option value="orbit">Orbit</option><option value="tide">Tide</option><option value="dub">Dub</option><option value="datamosh">Datamosh</option><option value="cymatic">Cymatic</option><option value="dice">Dice</option><option value="velvet">Velvet</option></select></div><div class="hint"><span data-i18n="audio.formats">MP3 · AAC/M4A · WAV · FLAC · Ogg/Opus</span><br><span data-i18n="audio.localHint">Local files stay on-device.</span><br><span data-i18n="audio.sampleHint">Sample streams online.</span></div></div>
+<div class="tools"><button class="file-btn" id="frameRate" type="button" aria-pressed="false">24fps</button><button class="file-btn" id="sampleTrack" type="button">▶ So1loh — September 14</button><input class="link-url" id="linkUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a SoundCloud or Mixcloud link" aria-label="SoundCloud or Mixcloud link" data-i18n-aria-label="link.input"><button class="file-btn" id="linkLoad" type="button" data-i18n="link.load">Load link</button><button class="file-btn" id="linkClear" type="button" data-i18n="link.clear" hidden>Close link</button><label class="file-btn" for="audioFile" data-i18n="audio.choose">+ Choose audio</label><input id="audioFile" type="file" accept="audio/*,.mp3,.aac,.m4a,.mp4,.wav,.wave,.flac,.ogg,.oga,.opus,.webm,.weba,audio/mpeg,audio/aac,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,audio/flac,audio/x-flac,audio/ogg,audio/opus,audio/webm,video/mp4,video/webm"><label class="sr-only" for="scene" data-i18n="style.label">Visual style</label><div class="select-wrap"><select id="scene"><option value="bloom">Bloom</option><option value="orbit">Orbit</option><option value="tide">Tide</option><option value="dub">Dub</option><option value="datamosh">Datamosh</option><option value="cymatic">Cymatic</option><option value="dice">Dice</option><option value="velvet">Velvet</option><option value="enso">Ensō</option></select></div><button class="file-btn" id="shareFrame" type="button" data-i18n="share.frame">Share frame</button><button class="file-btn" id="recordClip" type="button" aria-pressed="false" data-i18n="record.clip">Record clip</button><div class="hint"><span data-i18n="audio.formats">MP3 · AAC/M4A · WAV · FLAC · Ogg/Opus</span><br><span data-i18n="audio.localHint">Local files stay on-device.</span><br><span data-i18n="audio.sampleHint">Sample streams online.</span></div></div>
 </footer>
 </main>
 <aside class="pwa-install" aria-label="Install SONORA" data-i18n-aria-label="pwa.install"><button id="installApp" hidden data-i18n="pwa.install">Install SONORA</button><span id="installHint" role="status" data-i18n="pwa.hint">iPhone: Share → Add to Home Screen · Offline files must be selected again after reopening.</span></aside>
@@ -86,6 +119,10 @@
 </section>
 <script src="i18n.js"></script>
 <script>window.SONORA_I18N.apply(document);</script>
+<script>
+// One-time hero entrance: the attribute is dropped after the motion budget so shell modes, track loads, fullscreen and re-shown markup can never replay it.
+(()=>{const hero=document.querySelector('#welcome');if(hero){hero.dataset.enter='';setTimeout(()=>hero.removeAttribute('data-enter'),1700)}})();
+</script>
 <script type="module">if(['https:','http:'].includes(location.protocol))import('/pwa.mjs');</script>
 <audio id="audio" crossorigin="anonymous"></audio>
 <script src="native-bridge.js"></script>
@@ -111,7 +148,7 @@ if(still){clearWarp();warpSource=source;return;}
 const elapsed=warpLast===null?16.67:Math.max(0,Math.min(80,now-warpLast));warpLast=now;
 const clamp=value=>Number.isFinite(value)?Math.max(0,Math.min(1,value)):0;
 const drive=clamp(bass)*.55+clamp(mids)*.3+clamp(highs)*.15;
-if(native?.mode==='apple'){
+if(native?.mode==='apple'||window.__sonoraLink){
   // Playback-position art only: deterministic deformation, including a held paused timeline.
   envelope=drive;warpTime=phase;
 }else{
@@ -127,9 +164,9 @@ toggle.addEventListener('click',()=>{if(!credits)enter()});exit.addEventListener
 </script>
 <script>
 const canvas=document.querySelector('#art'),ctx=canvas.getContext('2d'),audio=document.querySelector('#audio'),file=document.querySelector('#audioFile'),play=document.querySelector('#play'),seek=document.querySelector('#seek'),state=document.querySelector('#state'),welcome=document.querySelector('#welcome');
-window.SONORA.setStyle=(value)=>{if(!['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet'].includes(value)||scene===value)return;const animate=document.body.classList.contains('visualizer-fullscreen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.width&&canvas.height;if(animate){if(!transitionOld){transitionOld=document.createElement('canvas');transitionNew=document.createElement('canvas');}for(const layer of [transitionOld,transitionNew]){layer.width=artWidth*viewDpr;layer.height=artHeight*viewDpr;}captureArt(transitionOld);sceneTransition={start:performance.now(),source:visualSource(),position:window.__sonoraNative?.mode==='apple'?window.__sonoraNative.timeline.position:audio.currentTime};}else sceneTransition=null;resetDice();resetDub(false);resetPerformanceMemory();scene=value;document.querySelector('#scene').value=value;performancePanel.hidden=value!=='bloom'&&value!=='tide';performanceControls.hidden=true;performanceToggle.setAttribute('aria-expanded','false');editMode=false;performanceEdit.setAttribute('aria-pressed','false')};
+window.SONORA.setStyle=(value)=>{if(!['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet','enso'].includes(value)||scene===value)return;const animate=document.body.classList.contains('visualizer-fullscreen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.width&&canvas.height;if(animate){if(!transitionOld){transitionOld=document.createElement('canvas');transitionNew=document.createElement('canvas');}for(const layer of [transitionOld,transitionNew]){layer.width=artWidth*viewDpr;layer.height=artHeight*viewDpr;}captureArt(transitionOld);sceneTransition={start:performance.now(),source:visualSource(),position:timelinePosition()};}else sceneTransition=null;resetDice();resetDub(false);resetPerformanceMemory();scene=value;document.querySelector('#scene').value=value;performancePanel.hidden=value!=='bloom'&&value!=='tide';performanceControls.hidden=true;performanceToggle.setAttribute('aria-expanded','false');editMode=false;performanceEdit.setAttribute('aria-pressed','false')};
 function setPlayIcon(paused){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',paused?'M8 5v14l11-7z':'M6 5h4v14H6zm8 0h4v14h-4z');svg.append(path);play.replaceChildren(svg)}
-let analyser,data,phase=0,scene='bloom',loaded=false,level=0,beat=0,lastFrame=0,objectURL;
+let analyser,data,recordDest,phase=0,scene='bloom',loaded=false,level=0,beat=0,lastFrame=0,objectURL;
 let frameRate=0,frameOrigin=null,frameBucket=-1;
 const performancePanel=document.querySelector('#performance'),performanceToggle=document.querySelector('#performanceToggle'),performanceControls=document.querySelector('#performanceControls'),performanceEdit=document.querySelector('#performanceEdit'),performanceHold=document.querySelector('#performanceHold');
 performancePanel.hidden=false;
@@ -160,29 +197,34 @@ function resize(){const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBounding
   ctx.setTransform(dpr*viewScale,0,0,dpr*viewScale,viewLeft*dpr,viewTop*dpr);ctx.beginPath();ctx.rect(0,0,artWidth,artHeight);ctx.clip();if(previous)ctx.drawImage(previous,0,0,previous.width,previous.height,0,0,artWidth,artHeight);
 }
 new ResizeObserver(resize).observe(canvas);
-function setupAudio(){if(analyser)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){state.textContent=window.SONORA_I18N.t('state.unavailable');return}const ac=new AC(),source=ac.createMediaElementSource(audio);analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.78;source.connect(analyser);analyser.connect(ac.destination);data=new Uint8Array(analyser.frequencyBinCount)}
-function visualSource(){const native=window.__sonoraNative;return native&&native.mode!=='local'?`${native.mode}:${native.generation}:${native.timeline?.track||''}`:(audio.src||'idle');}
+function setupAudio(){if(analyser)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC){state.textContent=window.SONORA_I18N.t('state.unavailable');return}const ac=new AC(),source=ac.createMediaElementSource(audio);analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.78;source.connect(analyser);analyser.connect(ac.destination);recordDest=ac.createMediaStreamDestination();source.connect(recordDest);window.SONORA.recordTracks=()=>recordDest?recordDest.stream.getAudioTracks():[];data=new Uint8Array(analyser.frequencyBinCount)}
+function visualSource(){const link=window.__sonoraLink;if(link)return `link:${link.generation}:${link.platform}`;const native=window.__sonoraNative;return native&&native.mode!=='local'?`${native.mode}:${native.generation}:${native.timeline?.track||''}`:(audio.src||'idle');}
+function timelinePosition(){const native=window.__sonoraNative;if(native&&native.mode==='apple')return native.timeline.position;const link=window.__sonoraLink;if(link){let p=Number.isFinite(link.position)?link.position:0;if(link.playing&&linkWallStart!=null)p+=Math.max(0,(performance.now()-linkWallStart)/1000);return link.duration>0?Math.min(p,link.duration):p;}return audio.currentTime;}
+function timelinePlaying(){const native=window.__sonoraNative;if(native&&native.mode==='apple')return native.timeline.playing;const link=window.__sonoraLink;if(link)return link.playing===true;return null;}
 function band(from,to){let sum=0;for(let i=from;i<to;i++)sum+=data[i];return sum/((to-from)*255)}
 function draw(now=0){requestAnimationFrame(draw);
 // Clock buckets retain fractional cadence (alternating 2/3 refreshes at 60 Hz), never replay missed frames.
 if(frameRate===24){if(frameOrigin===null)frameOrigin=now;const bucket=Math.floor((now-frameOrigin)*24/1000+1e-7);if(bucket===frameBucket)return;frameBucket=bucket;}
 const w=artWidth,h=artHeight;if(!w||!h)return;const dt=Math.min((now-lastFrame)/16.67||1,frameRate===24?4:2);lastFrame=now;if(scene!=='dub'&&scene!=='datamosh')ctx.clearRect(0,0,w,h);
 const native=window.__sonoraNative,nativeOn=native&&(native.mode==='microphone'||native.mode==='apple');if(native?.mode==='spotify'||(window.__sonoraShell&&!nativeOn&&native?.mode!=='local')){resetPerformanceMemory();window.SONORA.updateCredits?.(now,0,0,0,matchMedia('(prefers-reduced-motion: reduce)').matches,0,native,audio);sceneTransition=null;if(scene==='dub'||scene==='datamosh')resetDub();return;}
-if(sceneTransition){const position=native?.mode==='apple'?native.timeline.position:audio.currentTime;if(sceneTransition.source!==visualSource()||position<sceneTransition.position-.1||position>sceneTransition.position+2)sceneTransition=null;else sceneTransition.position=position;}
+if(sceneTransition){const position=timelinePosition();if(sceneTransition.source!==visualSource()||position<sceneTransition.position-.1||position>sceneTransition.position+2)sceneTransition=null;else sceneTransition.position=position;}
 if(analyser)analyser.getByteFrequencyData(data);let bass=nativeOn?native.bands[0]:(data?band(1,14):0),mids=nativeOn?native.bands[1]:(data?band(14,92):0),highs=nativeOn?native.bands[2]:(data?band(92,240):0),rms=nativeOn?native.rms:0;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const source=`${native?.generation??''}:${visualSource()}`,position=native?.mode==='apple'?native.timeline.position:audio.currentTime;
+const source=`${native?.generation??''}:${visualSource()}`,position=timelinePosition();
 if(source!==tideSource||still!==tideReduced||(tidePosition!==null&&(position<tidePosition-.1||position>tidePosition+2))){resetPerformanceMemory();tideSource=source;tideReduced=still;}
 tidePosition=position;
 if(nativeOn&&native.mode==='apple'){
   // ponytail: deterministic time-based art, not detected beats; actual audio analysis is microphone-only.
   const p=still?0:native.timeline.position;phase=p*.25;bass=.16+Math.abs(Math.sin(p*.71))*.2;mids=.12+Math.abs(Math.sin(p*.37+1))*.24;highs=.08+Math.abs(Math.sin(p*1.13+2))*.18;level=bass;beat=0;
+}else if(window.__sonoraLink){
+  // Link embeds cannot reach the analyser; the widget timeline drives the same deterministic position art.
+  const p=still?0:timelinePosition();phase=p*.25;bass=.16+Math.abs(Math.sin(p*.71))*.2;mids=.12+Math.abs(Math.sin(p*.37+1))*.24;highs=.08+Math.abs(Math.sin(p*1.13+2))*.18;level=bass;beat=0;
 }else{const drive=Math.max(bass,rms*.8);level+=(drive-level)*Math.min(1,.12*dt);beat=Math.max(0,beat-.022*dt);if(drive>level+.12)beat=Math.min(1,beat+.25);if(!still)phase+=dt*(.003+((nativeOn||!audio.paused)?drive*.013:0));}
 window.SONORA.updateCredits?.(now,bass,mids,highs,still,phase,native?.mode==='local'?null:native,audio);
 const baseX=.59,baseY=.49,cx=w*(scene==='bloom'?limited(baseX+offsetX,.25,.75):baseX),cy=h*(scene==='bloom'?limited(baseY+offsetY,.25,.75):baseY),R=Math.min(w*.48,h*.71),pulse=1+level*.22+beat*.07;
-const live=native?.mode==='microphone'||(native?.mode==='apple'?native.timeline.playing:!audio.paused);
+const live=native?.mode==='microphone'||(native?.mode==='apple'?native.timeline.playing:window.__sonoraLink?window.__sonoraLink.playing===true:!audio.paused);
 const elapsed=Math.max(0,now-(tideLast||now));tideLast=now;
-if(native?.mode==='apple')bloomOpen=bass;
+if(native?.mode==='apple'||window.__sonoraLink)bloomOpen=bass;
 else if(!holdShape&&live){const target=Math.max(0,bass);bloomOpen+= (target-bloomOpen)*(1-Math.exp(-elapsed/(target>bloomOpen?75:[150,420,900][release-1])))}
 const shape=holdShape&&heldShape?heldShape:{phase,level,mids,highs,bass,open:bloomOpen,attack:beat};lastShape={phase,level,mids,highs,bass,open:bloomOpen,attack:beat};
 if(scene==='bloom'){
@@ -216,12 +258,15 @@ if(scene==='bloom'){
 }else if(scene==='velvet'){
   drawVelvet(w,h,bass,mids,highs,still);
 
+}else if(scene==='enso'){
+  // One track is one brushstroke circle; Apple time draws it, live audio carries the brush.
+  drawEnso(w,h,bass,mids,highs,still,(native?.mode==='apple')||Boolean(window.__sonoraLink),live,position);
 }else if(scene==='dice'){
-  drawDice(now,w,h,bass,mids,highs,still,live,native?.mode==='apple',source,position);
+  drawDice(now,w,h,bass,mids,highs,still,live,(native?.mode==='apple')||Boolean(window.__sonoraLink),source,position);
 }else if(scene==='datamosh'){
-  drawDatamosh(now,w,h,bass,mids,highs,still,nativeOn&&native.mode==='apple');
+  drawDatamosh(now,w,h,bass,mids,highs,still,(nativeOn&&native.mode==='apple')||Boolean(window.__sonoraLink));
 }else if(scene==='dub'){
-  drawDub(now,w,h,cx,cy,R,bass,mids,highs,still,nativeOn&&native.mode==='apple');
+  drawDub(now,w,h,cx,cy,R,bass,mids,highs,still,(nativeOn&&native.mode==='apple')||Boolean(window.__sonoraLink));
 }else{
   // Horizontal contour strata cover the entire field instead of another radial variation.
   const count=21+density*5,t=shape.phase,mid=shape.mids,hi=shape.highs;
@@ -264,6 +309,60 @@ function drawVelvet(w,h,bass,mids,highs,still){
   }
   ctx.restore();
 }
+// Ensō: one track is one brushstroke circle around the field center; redrawn statelessly each frame.
+let ensoState=null;
+function ensProgress(position,duration){const progress=Number.isFinite(duration)&&duration>0?position/duration:position/240;return Math.min(1,Math.max(0,progress))*Math.PI*2;}
+function drawEnso(w,h,bass,mids,highs,still,apple,playing,position){
+  const native=window.__sonoraNative,source=visualSource();
+  const duration=apple?(native&&native.mode==='apple'?native.timeline.duration:window.__sonoraLink&&window.__sonoraLink.duration>0?window.__sonoraLink.duration:undefined):undefined;
+  const now=performance.now();
+  // A source switch starts a fresh stroke; silence and pause hold the current one.
+  if(!ensoState||ensoState.source!==source)ensoState={source,angle:apple?ensProgress(position,duration):0,gate:0,pressure:0,last:now};
+  const state=ensoState,elapsed=Math.max(0,Math.min(80,now-state.last));state.last=now;
+  const held=apple?still||playing===false:!playing;
+  if(apple&&!still)state.angle=ensProgress(position,duration);
+  else if(!apple&&playing&&!still){
+    // Live brush: elapsed-time advance gated by the real bands, so silence decays to a hold.
+    const activity=Math.min(1,(bass+mids+highs)*2.2);
+    state.gate+=(activity-state.gate)*(1-Math.exp(-elapsed/220));
+    state.angle+=elapsed/1000*(Math.PI*2/240)*(0.55+mids*3.2)*state.gate;
+  }
+  // Held strokes must not ease: a paused or reduced-motion timeline redraws the identical frame.
+  if(!held)state.pressure+=(bass-state.pressure)*(1-Math.exp(-elapsed/300));
+  const span=Math.min(state.angle,Math.PI*2+.12);
+  if(span<=0)return;
+  const unit=Math.min(w,h)*.5,cx=w*.5,cy=h*.5,R=unit*.6,pressure=state.pressure,seed=Math.floor(state.angle*8),start=-Math.PI*.5,step=.026,count=Math.floor(span/step);
+  const hash=n=>Math.abs(Math.sin(n)*43758.5453)%1;
+  const wobble=i=>(hash(i*12.9898+seed*78.233+.37)-.5)*unit*.016;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  // Ink bleed underlay: bass presses brush width and bleed opacity, never stepping instantly.
+  ctx.strokeStyle=`rgba(244,234,211,${(.05+pressure*.13).toFixed(3)})`;ctx.lineWidth=unit*(.075+pressure*.13);
+  ctx.beginPath();let pen=false;
+  for(let i=0;i<=count;i++){
+    if(hash(i*12.9898+seed*78.233)<highs*.5){pen=false;continue;}
+    const a=start+i*step,j=wobble(i),x=cx+Math.cos(a)*(R+j),y=cy+Math.sin(a)*(R+j);
+    pen?ctx.lineTo(x,y):ctx.moveTo(x,y);pen=true;
+  }
+  if(pen)ctx.stroke();
+  // Main chalk stroke with entry/exit taper; high treble opens dry-brush gaps (飛白).
+  ctx.strokeStyle=`rgba(244,234,211,${(.5+pressure*.24).toFixed(3)})`;
+  for(let i=0;i<count;i++){
+    if(hash((i+.5)*12.9898+seed*78.233+7.7)<highs*.45)continue;
+    const a0=start+i*step,a1=a0+step*1.9,taper=Math.min(1,i/7,(count-i)/7),wob=.78+.4*Math.abs(Math.sin(a0*2.3+seed*.63));
+    ctx.lineWidth=unit*(.028+pressure*.06)*(.55+.45*taper)*wob;
+    ctx.beginPath();ctx.moveTo(cx+Math.cos(a0)*(R+wobble(i)),cy+Math.sin(a0)*(R+wobble(i)));ctx.lineTo(cx+Math.cos(a1)*(R+wobble(i+1)),cy+Math.sin(a1)*(R+wobble(i+1)));ctx.stroke();
+  }
+  // Faint vermilion misregistration edge rides slightly off the ink line.
+  ctx.strokeStyle=`rgba(255,87,63,${(.14+highs*.12).toFixed(3)})`;ctx.lineWidth=unit*.013;
+  ctx.beginPath();pen=false;
+  for(let i=0;i<=count;i++){
+    if(hash(i*78.233+seed*12.7+3.1)<highs*.62){pen=false;continue;}
+    const a=start+(i+5)*step,j=wobble(i+9)*1.4,x=cx+Math.cos(a)*(R+j)+unit*.02,y=cy+Math.sin(a)*(R+j)-unit*.012;
+    pen?ctx.lineTo(x,y):ctx.moveTo(x,y);pen=true;
+  }
+  if(pen)ctx.stroke();
+  ctx.restore();
+}
 // Dice: opposite faces sum to seven; pips live in each face's fixed local basis.
 const dicePips=[[],[[0,0]],[[-.48,-.48],[.48,.48]],[[-.48,-.48],[0,0],[.48,.48]],[[-.48,-.48],[.48,-.48],[-.48,.48],[.48,.48]],[[-.48,-.48],[.48,-.48],[0,0],[-.48,.48],[.48,.48]],[[-.48,-.48],[.48,-.48],[-.48,0],[.48,0],[-.48,.48],[.48,.48]]];
 const diceFaces=[
@@ -276,91 +375,98 @@ const diceFaces=[
 ];
 let diceState=null;
 function resetDice(){diceState=null;}
+const diceLayout=[[-1.8,-1.8,.38],[0,-1.8,.34],[1.8,-1.8,.4],[-1.8,0,.36],[0,0,.43],[1.8,0,.37],[0,1.8,.39]];
+function diceBodies(){return diceLayout.map(([x,y,size],i)=>({x,y,size,r:size*Math.sqrt(3),vx:(i%2?-.8:.8)+i*.07,vy:(i%3-1)*.5+.25}));}
+function stepDice(bodies){
+  const dt=1/60;
+  for(const [i,b] of bodies.entries()){
+    const turn=(i%2?-.32:.32)*dt,cos=Math.cos(turn),sin=Math.sin(turn),vx=b.vx*cos-b.vy*sin;
+    b.vy=b.vx*sin+b.vy*cos;b.vx=vx;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+    for(const [p,v] of [['x','vx'],['y','vy']]){
+      const limit=3-b.r;
+      if(b[p]<-limit){b[p]=-limit;b[v]=Math.abs(b[v]);}
+      if(b[p]>limit){b[p]=limit;b[v]=-Math.abs(b[v]);}
+    }
+  }
+  // shortcut: circular 2D proxies approximate rotating cubes; use oriented rigid bodies for exact contacts.
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+    const a=bodies[i],b=bodies[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),overlap=a.r+b.r-d;
+    if(overlap<=0)continue;
+    const nx=d?dx/d:1,ny=d?dy/d:0,relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+    a.x-=nx*overlap/2;a.y-=ny*overlap/2;b.x+=nx*overlap/2;b.y+=ny*overlap/2;
+    if(relative<0){a.vx+=relative*nx;a.vy+=relative*ny;b.vx-=relative*nx;b.vy-=relative*ny;}
+  }
+  for(const b of bodies){const limit=3-b.r;b.x=Math.max(-limit,Math.min(limit,b.x));b.y=Math.max(-limit,Math.min(limit,b.y));}
+}
 function drawDice(now,w,h,bass,mids,highs,still,live,apple,source,position){
-  // Seven fixed poses. One shared map bends face boundaries and pips; no stored mesh or frame history.
   const clamp=value=>Number.isFinite(value)?Math.max(0,Math.min(1,value)):0;
   if(!diceState||diceState.source!==source||diceState.still!==still||diceState.position!==null&&(position<diceState.position-.1||position>diceState.position+2))
-    diceState={source,still,position:null,last:now,age:0,started:false,gate:false,onsets:0,lastPatch:-Infinity,patch:null,bands:[0,0,0],envelope:[0,0,0],sway:0,swayBands:[0,0,0]};
+    diceState={source,still,position:null,last:now,time:0,steps:0,bodies:diceBodies(),afterimages:[],lastImage:-Infinity};
   const state=diceState,elapsed=Math.max(0,Math.min(80,now-state.last));state.last=now;state.position=position;
-  const levels=[bass,mids,highs].map(clamp),energy=Math.max(...levels);
-  if(!apple&&live&&!still){
-    state.sway+=elapsed/1000;state.swayBands=levels.slice();
-    // Relative spectral rises rearm above a sustained musical bed, not only after silence.
-    const rising=levels.some((value,k)=>value-state.envelope[k]>.025+state.envelope[k]*.12);
-    if(!rising)state.gate=false;
-    if(energy>=.06&&rising&&!state.gate){
-      state.gate=true;state.started=true;state.onsets++;
-      // Every third distinct attack, at most once per 2.4 s, restores one small surface patch.
-      if(state.onsets%3===0&&state.age>1.2&&now-state.lastPatch>=2400){
-        const seed=state.onsets/3,die=(seed*5+2)%7;
-        state.patch={die,center:null,age:0};state.lastPatch=now;
-      }
-    }
-    const follow=1-Math.exp(-elapsed/600);for(let k=0;k<3;k++)state.envelope[k]+=(levels[k]-state.envelope[k])*follow;
-    // Integrate material softness: quieter bass must not spring the entire sculpture back.
-    if(state.started){state.age=Math.min(30,state.age+elapsed/1000);for(let k=0;k<3;k++)state.bands[k]=Math.min(1,state.bands[k]+elapsed/1000*((k===0?.025:.005)+levels[k]*.1));if(state.patch)state.patch.age+=elapsed/1000;}
-  }
-  const age=still?0:apple?Math.max(0,Math.min(30,Number.isFinite(position)?position:0)):state.started?state.age:0;
-  const [lo,mid,hi]=apple?[clamp(bass),clamp(mids),clamp(highs)]:state.bands;
-  const melt=age?Math.min(1,age/12)*(.45+.55*lo):0;
-  const unit=Math.min(w*.094,h*.09),ox=w*(w<760?.5:.56),oy=h*.43;
-  const swayTime=still?0:apple?position:state.sway,swayBands=still?[0,0,0]:apple?[bass,mids,highs]:state.swayBands;
-  const arrangement=[[-2.4,-1.9,.58],[-.45,-2.55,.46],[2,-1.55,.65],[-2.15,.65,.52],[0,0,.86],[2.35,1.25,.55],[-.35,2.45,.67]],faces=[];
-  for(let i=0;i<arrangement.length;i++){
-    const [x,y,size]=arrangement[i],a=.42+i*.71,b=.56+i*1.13,c=i*.39;
+  const levels=[bass,mids,highs].map(clamp);
+  if(!apple&&live&&!still)state.time+=elapsed/1000*(levels[0]*1.2+levels[1]*.7+levels[2]*.4);
+  // shortcut: Apple repeats a 30-second simulation to bound seek work; use checkpoints for longer unique sequences.
+  const t=still?0:apple?Math.max(0,Number.isFinite(position)?position:0)%30:state.time;
+  const target=Math.floor(t*60+1e-8);
+  if(target<state.steps){state.bodies=diceBodies();state.steps=0;state.afterimages=[];state.lastImage=-Infinity;}
+  while(state.steps<target){stepDice(state.bodies);state.steps++;}
+  const unit=Math.min(w*.075,h*.075),ox=w*.5+unit*.24*Math.sin(t*.37),oy=h*.48+unit*.2*Math.sin(t*.29),angle=.12*Math.sin(t*.31),cos=Math.cos(angle),sin=Math.sin(angle),faces=[];
+  const boxPoint=(x,y)=>[ox+(x*cos-y*sin)*unit,oy+(x*sin+y*cos)*unit];
+  for(let i=0;i<state.bodies.length;i++){
+    const {x:px,y:py,size}=state.bodies[i],a=.42+i*.71+t*(.25+i*.023),b=.56+i*1.13+t*(.34+i*.019),c=i*.39+t*(.18+i*.017);
     const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
     const rotate=([x,y,z])=>{const yy=y*ca-z*sa,zz=y*sa+z*ca,xx=x*cb+zz*sb;z=-x*sb+zz*cb;return [xx*cc-yy*sc,xx*sc+yy*cc,z];};
-    const scale=unit*size,patch=!apple&&!still?state.patch:null;
-    const point3=q=>{
-      const r=rotate(q),lower=(r[1]+1)/2,fold=Math.pow(Math.max(0,Math.min(1,lower)),2);
-      // Bass lengthens the downward sag; mids spread the lower material; highs carve a fine local fold.
-      const lobe=Math.pow(.5+.5*Math.sin(r[0]*2.1+i),2),sag=melt*(.03+fold*(.75+.62*lobe));
-      let dx=melt*(.09+mid*.36)*r[0]*fold,dy=sag+age/30*.16*fold+hi*melt*.16*Math.sin(r[0]*4+i*.8)*fold;
-      if(patch?.center&&patch.die===i){
-        const d=Math.hypot(q[0]-patch.center[0],q[1]-patch.center[1],q[2]-patch.center[2]);
-        const field=Math.pow(Math.max(0,1-d/.7),2),decay=Math.max(0,1-patch.age/.55);
-        dx*=1-field*decay*.95;dy*=1-field*decay*.95;
-      }
-      // A small reversible sway rides the held melt; the same point map moves contours and pips.
-      const swayX=(Math.sin(swayTime*1.1+i*.63)*swayBands[0]+Math.sin(swayTime*.67+i)*swayBands[1]*.5)*unit*.055;
-      const swayY=Math.sin(swayTime*.82+i*.49)*swayBands[2]*unit*.035;
-      return [ox+x*unit+(r[0]+dx)*scale+swayX,oy+y*unit+(r[1]+dy)*scale+swayY,r[2]*scale+i*.03*unit];
-    };
+    const scale=unit*size;
+    const point3=q=>{const r=rotate(q);return [...boxPoint(px+r[0]*size,py+r[1]*size),r[2]*scale+i*.03*unit];};
     for(const face of diceFaces){
       const normal=rotate(face.n);if(normal[2]<=.001)continue;
       const point=(u,v)=>point3(face.n.map((n,k)=>n+face.u[k]*u+face.v[k]*v));
       faces.push({i,face,normal,point,depth:point(0,0)[2]});
     }
   }
-  if(state.patch&&!state.patch.center){const front=faces.filter(f=>f.i===state.patch.die).sort((a,b)=>b.normal[2]-a.normal[2])[0];if(front){const [u,v]=[[.35,-1],[1,.35],[.35,1],[-1,.35]].sort((a,b)=>front.point(...b)[1]-front.point(...a)[1])[0];state.patch.center=front.face.n.map((n,k)=>n+front.face.u[k]*u+front.face.v[k]*v);}}
   faces.sort((a,b)=>a.depth-b.depth);
-  ctx.save();ctx.lineJoin='round';
-  for(const {i,face,normal,point} of faces){
-    const shade=.58+normal[2]*.34,ink=i===2?'255,145,123':'182,245,212';
-    const path=points=>{ctx.beginPath();points.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();};
+  const shapes=faces.map(({i,face,normal,point})=>{
     const edge=[];for(let side=0;side<4;side++)for(let j=0;j<8;j++){
       const t=j/8;edge.push(point(side===0?-1+2*t:side===1?1:side===2?1-2*t:-1,side===0?-1:side===1?-1+2*t:side===2?1:1-2*t));
     }
+    const pips=dicePips[face.value].map(([u,v])=>Array.from({length:12},(_,j)=>{const angle=j/12*Math.PI*2;return point(u+Math.cos(angle)*.145,v+Math.sin(angle)*.145)}));
+    return {i,normal,edge,pips};
+  });
+  const stamp=t*1000;
+  if(!still&&stamp-state.lastImage>=45){state.afterimages.push({stamp,shapes});state.lastImage=stamp;}
+  state.afterimages=state.afterimages.filter(sample=>stamp-sample.stamp>=0&&stamp-sample.stamp<=160).slice(-3);
+  ctx.save();ctx.lineJoin='round';
+  const path=points=>{ctx.beginPath();points.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();};
+  const paint=(sample,alpha,blur=0)=>{
+    ctx.save();ctx.globalAlpha=alpha;ctx.filter=blur?`blur(${blur}px)`:'none';
+    for(const {i,normal,edge,pips} of sample){
+      const ink=i===2?'255,145,123':'182,245,212';path(edge);ctx.strokeStyle=`rgba(${ink},.34)`;ctx.lineWidth=.85;ctx.stroke();
+      for(const rim of pips){path(rim);ctx.strokeStyle=`rgba(${ink},.4)`;ctx.lineWidth=.65;ctx.stroke();}
+    }
+    ctx.restore();
+  };
+  paint(shapes,.35,3);
+  state.afterimages.slice(0,-1).forEach((sample,index)=>paint(sample.shapes,(index+1)*.12,1.5));
+  path([boxPoint(-3,-3),boxPoint(3,-3),boxPoint(3,3),boxPoint(-3,3)]);ctx.lineWidth=.65;ctx.strokeStyle='rgba(182,245,212,.16)';ctx.stroke();
+  for(const {i,normal,edge,pips} of shapes){
+    const shade=.58+normal[2]*.34,ink=i===2?'255,145,123':'182,245,212';
     path(edge);ctx.fillStyle=i===2?`rgba(255,145,123,${.035*shade})`:`rgba(39,137,127,${.035*shade})`;ctx.fill();
     ctx.lineWidth=.85;ctx.strokeStyle=`rgba(${ink},${.3+normal[2]*.2})`;ctx.stroke();
     ctx.lineWidth=.65;ctx.strokeStyle=`rgba(${ink},${.38+normal[2]*.18})`;ctx.fillStyle=`rgba(${ink},.035)`;
-    for(const [u,v] of dicePips[face.value]){
-      const rim=[];for(let j=0;j<12;j++){const angle=j/12*Math.PI*2;rim.push(point(u+Math.cos(angle)*.145,v+Math.sin(angle)*.145));}
-      path(rim);ctx.fill();ctx.stroke();
-    }
+    for(const rim of pips){path(rim);ctx.fill();ctx.stroke();}
   }
   ctx.restore();
 }
 // Dub keeps a single feedback canvas and sampled geometry, never a growing stack of bitmaps.
 function drawDub(now,w,h,cx,cy,R,bass,mids,highs,still,apple){
-  const native=window.__sonoraNative;
-  const source=native?`${native.mode}:${native.generation}:${native.timeline?.track||''}`:(audio.src||'idle');
-  const position=apple?native.timeline.position:audio.currentTime;
+  const source=visualSource();
+  const position=timelinePosition();
   if(dubLast&&(dubLast.source!==source||position<dubLast.position-.1||position>dubLast.position+2||still!==dubStill))resetDub();
   const elapsed=dubLast?Math.max(0,now-dubLast.now):16.67;
   dubLast={source,position,now};dubStill=still;
   // A paused playback-position instrument stays still; it is not analyzed audio.
-  if(apple&&!still&&native.timeline.playing===false&&dubHistory.length){if(sceneTransition){ctx.clearRect(0,0,w,h);ctx.drawImage(dubFeedback,0,0,dubFeedback.width,dubFeedback.height,0,0,w,h);}return;}
+  if(apple&&!still&&timelinePlaying()===false&&dubHistory.length){if(sceneTransition){ctx.clearRect(0,0,w,h);ctx.drawImage(dubFeedback,0,0,dubFeedback.width,dubFeedback.height,0,0,w,h);}return;}
   if(!dubFeedback){dubFeedback=document.createElement('canvas');}
   resizeArtBuffer(dubFeedback);
   const feedback=dubFeedback.getContext('2d');
@@ -407,10 +513,10 @@ function drawDub(now,w,h,cx,cy,R,bass,mids,highs,still,apple){
 // Datamosh is a live P-frame-style reconstruction, not corrupted video decoding.
 let moshLast=null,moshKey=0,moshGate=false,moshBandLevel=0,moshTriggerTime=-Infinity,moshEnergy=0,moshBurst=0,moshHit=-Infinity;
 function drawDatamosh(now,w,h,bass,mids,highs,still,apple){
-  const native=window.__sonoraNative,source=native?`${native.mode}:${native.generation}:${native.timeline?.track||''}`:(audio.src||'idle');
-  const position=apple?native.timeline.position:audio.currentTime;
+  const native=window.__sonoraNative,source=visualSource();
+  const position=timelinePosition();
   if(moshLast&&(source!==moshLast.source||still!==moshLast.still||position<moshLast.position-.1||position>moshLast.position+2))resetDub();
-  if(moshLast&&apple&&!still&&!native.timeline.playing&&position===moshLast.position){if(sceneTransition){ctx.clearRect(0,0,w,h);ctx.drawImage(dubFeedback,0,0,dubFeedback.width,dubFeedback.height,0,0,w,h);}return;}
+  if(moshLast&&apple&&!still&&timelinePlaying()===false&&position===moshLast.position){if(sceneTransition){ctx.clearRect(0,0,w,h);ctx.drawImage(dubFeedback,0,0,dubFeedback.width,dubFeedback.height,0,0,w,h);}return;}
   const elapsed=moshLast?Math.min(80,Math.max(0,now-moshLast.now)):16.67;
   const fresh=!moshLast;moshLast={source,position,still,now};
   // ponytail: one shared previous-frame canvas, bounded 28x36 block field; use GPU advection only if measured fill-rate warrants it.
@@ -505,7 +611,7 @@ canvas.addEventListener('pointerup',event=>{
 canvas.addEventListener('pointercancel',()=>{swipeStart=null;dragStart=null;});
 document.addEventListener?.('keydown',event=>{if(document.body.classList.contains('credits-open')||!document.body.classList.contains('visualizer-fullscreen')||editMode||performanceControls.contains?.(event.target)||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();stepScene(event.key==='ArrowRight'?1:-1);}});
 draw();
-function loadTrack(src,title,description){sceneTransition=null;resetDice();resetPerformanceMemory();resetDub();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=undefined;}audio.src=src;audio.load();loaded=true;document.querySelector('#trackName').textContent=title;document.querySelector('#trackSub').textContent=description;welcome.hidden=true;state.textContent=window.SONORA_I18N.t('state.ready');for(const el of [play,seek,document.querySelector('#back'),document.querySelector('#forward')])el.disabled=false;}
+function loadTrack(src,title,description){clearLink();sceneTransition=null;resetDice();resetPerformanceMemory();resetDub();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=undefined;}audio.src=src;audio.load();loaded=true;document.querySelector('#trackName').textContent=title;document.querySelector('#trackSub').textContent=description;welcome.hidden=true;state.textContent=window.SONORA_I18N.t('state.ready');for(const el of [play,seek,document.querySelector('#back'),document.querySelector('#forward')])el.disabled=false;}
 window.SONORA.pauseLocal=()=>audio.pause();
 window.SONORA.releaseLocal=()=>{audio.pause();audio.removeAttribute('src');audio.load();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=undefined;}if(data)data.fill(0);file.value='';loaded=false;seek.value=0;document.querySelector('#current').textContent='0:00';document.querySelector('#duration').textContent='0:00';for(const el of [play,seek,document.querySelector('#back'),document.querySelector('#forward')])el.disabled=true;sceneTransition=null;resetDice();resetPerformanceMemory();resetDub();};
 file.addEventListener('change',()=>{const f=file.files?.[0];if(!f)return;const url=URL.createObjectURL(f);loadTrack(url,f.name.replace(/\.[^.]+$/,''),window.SONORA_I18N.t('track.ready'));objectURL=url;});
@@ -517,6 +623,250 @@ audio.addEventListener('play',()=>{play.setAttribute('aria-label',window.SONORA_
 audio.addEventListener('loadedmetadata',()=>{document.querySelector('#duration').textContent=fmt(audio.duration);seek.disabled=false});audio.addEventListener('timeupdate',()=>{document.querySelector('#current').textContent=fmt(audio.currentTime||0);if(!seek.matches(':active')&&audio.duration)seek.value=audio.currentTime/audio.duration*1000});seek.addEventListener('input',()=>{if(audio.duration)audio.currentTime=seek.value/1000*audio.duration});document.querySelector('#back').addEventListener('click',()=>{audio.currentTime=0});document.querySelector('#forward').addEventListener('click',()=>{audio.currentTime=Math.max(0,audio.duration-1)});document.querySelector('#scene').addEventListener('change',e=>window.SONORA.setStyle(e.target.value));
 audio.addEventListener('seeking',()=>{sceneTransition=null;resetDice();resetPerformanceMemory();if(scene==='dub'||scene==='datamosh')resetDub()});
 audio.addEventListener('error',()=>{state.textContent=window.SONORA_I18N.t('state.readError');document.querySelector('#trackSub').textContent=audio.error?.code===2?window.SONORA_I18N.t('error.audioNetwork'):window.SONORA_I18N.t('error.audioFormat')});
+// Link source: a SoundCloud link first tries real spectrum analysis through the relay (the official HLS
+// stream played by our own element); otherwise the official SoundCloud/Mixcloud embeds own playback and
+// SONORA draws deterministic playback-position art from their widget timeline.
+let linkState=null,linkGeneration=0,linkWatchdog=0,linkWallStart=null,linkFrame=null,linkApiRequested=false,linkMessageBound=false,linkHls=null,linkTicket=0,hlsPromise=null;
+const linkInput=document.querySelector('#linkUrl'),linkLoadButton=document.querySelector('#linkLoad'),linkClearButton=document.querySelector('#linkClear'),linkWidget=document.querySelector('#linkWidget'),recordClipButton=document.querySelector('#recordClip');
+const cleanLinkText=value=>typeof value==='string'?value.replace(/[\u0000-\u001f]/g,' ').slice(0,160):'';
+function parseLinkUrl(raw){
+  let url;try{url=new URL(raw)}catch(_){return null}
+  if(url.protocol!=='https:')return null;
+  const host=url.hostname.toLowerCase();
+  const platform=/^(www\.)?soundcloud\.com$/.test(host)||host==='m.soundcloud.com'?'soundcloud':/^(www\.|go\.)?mixcloud\.com$/.test(host)?'mixcloud':null;
+  if(!platform)return null;
+  // A bare artist/user page is not a playable track or playlist; require user/slug at minimum.
+  if(url.pathname.split('/').filter(Boolean).length<2)return null;
+  return {platform,href:url.href};
+}
+function linkFail(message){
+  state.textContent=window.SONORA_I18N.t('state.linkError');
+  const sub=document.querySelector('#trackSub');if(sub)sub.textContent=message;
+}
+function linkClearError(){
+  // Replace only the watchdog error copy; a late handshake must not overwrite playing/paused states.
+  if(state.textContent===window.SONORA_I18N.t('state.linkError'))state.textContent=window.SONORA_I18N.t('state.linkReady');
+}
+function linkMeta(title,artist,duration){
+  if(!linkState)return;
+  if(title)linkState.title=cleanLinkText(title);
+  if(artist)linkState.artist=cleanLinkText(artist);
+  if(Number.isFinite(duration)&&duration>0)linkState.duration=duration;
+  const name=document.querySelector('#trackName');if(name)name.textContent=linkState.title||(linkState.platform==='soundcloud'?'SoundCloud':'Mixcloud');
+  const sub=document.querySelector('#trackSub');if(sub)sub.textContent=(linkState.artist?linkState.artist+' · ':'')+window.SONORA_I18N.t('track.link');
+}
+function clearLink(){
+  linkTicket+=1;
+  clearTimeout(linkWatchdog);linkWatchdog=0;linkWallStart=null;linkFrame=null;
+  if(linkHls){try{linkHls.destroy()}catch(_){/* already detached */}linkHls=null;}
+  linkState=null;window.__sonoraLink=null;
+  if(linkWidget){linkWidget.hidden=true;if(linkWidget.replaceChildren)linkWidget.replaceChildren();}
+  if(recordClipButton&&!recordClipButton.hidden)recordClipButton.disabled=false;
+  if(linkClearButton)linkClearButton.hidden=true;
+}
+function closeLink(){
+  const wasActive=Boolean(linkState);
+  clearLink();
+  if(!wasActive)return;
+  state.textContent=window.SONORA_I18N.t('state.awaiting');
+  const name=document.querySelector('#trackName');if(name)name.textContent=window.SONORA_I18N.t('track.empty');
+  const sub=document.querySelector('#trackSub');if(sub)sub.textContent=window.SONORA_I18N.t('track.privacy');
+  if(welcome)welcome.hidden=false;
+  resetDice();resetPerformanceMemory();resetDub();
+}
+async function loadLink(){
+  if(!linkInput||!linkWidget)return;
+  const parsed=parseLinkUrl(linkInput.value.trim());
+  if(!parsed){linkFail(window.SONORA_I18N.t('link.unsupported'));return;}
+  // SoundCloud: real spectrum analysis through the relay first; the official embed stays the fallback.
+  if(parsed.platform==='soundcloud'&&await loadReactive(parsed))return;
+  embedWidget(parsed);
+}
+// Spectrum mode: the relay hands back a same-origin HLS playlist, so the shared local pipeline plays and analyses it.
+async function loadReactive(parsed){
+  const ticket=++linkTicket;
+  state.textContent=window.SONORA_I18N.t('state.linkResolving');
+  let data;
+  try{
+    const options=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(15000)}:{};
+    const response=await fetch('/api/link/resolve?url='+encodeURIComponent(parsed.href),options);
+    if(!response.ok)throw new Error('resolve');
+    data=await response.json();
+    if(!data?.hls)throw new Error('playlist');
+  }catch(_){return false;}
+  // A superseded load must not fall back to the embed on top of the newer link.
+  if(ticket!==linkTicket)return true;
+  let engine=null;
+  if(typeof audio.canPlayType!=='function'||!audio.canPlayType('application/vnd.apple.mpegurl')){
+    engine=await loadHls().catch(()=>null);
+    if(ticket!==linkTicket)return true;
+    if(!engine||!engine.isSupported())return false;
+  }
+  loadTrack(data.hls,cleanLinkText(data.title)||'SoundCloud',(cleanLinkText(data.artist)?cleanLinkText(data.artist)+' · ':'')+window.SONORA_I18N.t('track.reactive'));
+  if(engine){
+    const hls=new engine();
+    // A fatal relay failure drops back to the official embed; the track is never lost.
+    hls.on(engine.Events.ERROR,(_,details)=>{if(details?.fatal&&linkHls===hls)embedWidget(parsed);});
+    hls.loadSource(data.hls);
+    hls.attachMedia(audio);
+    linkHls=hls;
+  }
+  state.textContent=window.SONORA_I18N.t('state.linkReactive');
+  return true;
+}
+function loadHls(){
+  if(window.Hls)return Promise.resolve(window.Hls);
+  if(!hlsPromise)hlsPromise=new Promise((ok,fail)=>{const script=document.createElement('script');script.src='/hls.light.min.js';script.async=true;script.onload=()=>ok(window.Hls);script.onerror=()=>{hlsPromise=null;fail(new Error('hls'))};(document.head||document.documentElement)?.appendChild?.(script);});
+  return hlsPromise;
+}
+function embedWidget(parsed){
+  clearLink();
+  // The widget owns playback now: stop and clear the local element; the transport stays disabled while link is active.
+  window.SONORA.releaseLocal?.();
+  linkGeneration+=1;
+  linkState={generation:linkGeneration,platform:parsed.platform,title:'',artist:'',position:0,duration:0,playing:false};
+  window.__sonoraLink=linkState;
+  const frame=document.createElement('iframe');
+  frame.title=parsed.platform==='soundcloud'?'SoundCloud player':'Mixcloud player';
+  frame.src=parsed.platform==='soundcloud'
+    ?'https://w.soundcloud.com/player/?url='+encodeURIComponent(parsed.href)+'&auto_play=false'
+    :'https://www.mixcloud.com/widget/iframe/?feed='+encodeURIComponent(parsed.href)+'&hide_cover=1';
+  if(linkWidget.replaceChildren)linkWidget.replaceChildren(frame);else linkWidget.append(frame);
+  linkFrame=frame;
+  linkWidget.hidden=false;
+  if(recordClipButton)recordClipButton.disabled=true;
+  if(linkClearButton)linkClearButton.hidden=false;
+  const name=document.querySelector('#trackName');if(name)name.textContent=parsed.platform==='soundcloud'?'SoundCloud':'Mixcloud';
+  const sub=document.querySelector('#trackSub');if(sub)sub.textContent=window.SONORA_I18N.t('track.link');
+  if(welcome)welcome.hidden=true;
+  state.textContent=window.SONORA_I18N.t('state.linkReady');
+  // The embed must prove itself; a silent handshake becomes a plain error state while the widget stays visible.
+  linkWatchdog=setTimeout(()=>{
+    if(linkState&&linkState.generation===linkGeneration&&!linkState.connected)linkFail(window.SONORA_I18N.t('link.loadError'));
+  },9000);
+  if(parsed.platform==='soundcloud')wireSoundCloud(frame,linkGeneration);else wireMixcloud(frame,linkGeneration);
+}
+function wireSoundCloud(frame,generation){
+  const bind=()=>{
+    if(!window.SC||!window.SC.Widget||generation!==linkGeneration||!linkState)return;
+    const widget=new window.SC.Widget(frame);
+    widget.bind(window.SC.Widget.Events.READY,()=>{
+      if(!linkState||linkState.generation!==generation)return;
+      linkState.connected=true;clearTimeout(linkWatchdog);linkClearError();
+      widget.getCurrentSound(sound=>{if(sound&&linkState&&linkState.generation===generation)linkMeta(sound.title,sound.user&&sound.user.username,sound.duration/1000);});
+    });
+    widget.bind(window.SC.Widget.Events.PLAY,()=>{if(!linkState||linkState.generation!==generation)return;linkState.connected=true;linkState.playing=true;linkWallStart=performance.now();state.textContent=window.SONORA_I18N.t('state.playing');});
+    widget.bind(window.SC.Widget.Events.PAUSE,()=>{if(!linkState||linkState.generation!==generation)return;if(linkWallStart!=null){linkState.position+=Math.max(0,(performance.now()-linkWallStart)/1000);linkWallStart=null;}linkState.playing=false;if(linkState.duration>0&&linkState.position<linkState.duration)state.textContent=window.SONORA_I18N.t('state.paused');});
+    widget.bind(window.SC.Widget.Events.FINISH,()=>{if(!linkState||linkState.generation!==generation)return;linkState.playing=false;linkWallStart=null;linkState.position=linkState.duration;state.textContent=window.SONORA_I18N.t('state.ended');});
+    widget.bind(window.SC.Widget.Events.PLAY_PROGRESS,event=>{
+      if(!linkState||linkState.generation!==generation)return;
+      linkState.connected=true;
+      // Official progress wins; the wall clock rebases so the art stays smooth without drifting.
+      if(event&&Number.isFinite(event.relativePosition)&&linkState.duration>0){linkState.position=event.relativePosition*linkState.duration;if(linkState.playing)linkWallStart=performance.now();}
+    });
+  };
+  if(window.SC&&window.SC.Widget)bind();
+  else if(!linkApiRequested){
+    // Load the official widget API once; later link loads bind through the same script.
+    linkApiRequested=true;
+    const script=document.createElement('script');
+    script.src='https://w.soundcloud.com/player/api.js';script.async=true;
+    script.onload=()=>{if(linkState&&linkState.platform==='soundcloud')bind();};
+    script.onerror=()=>linkFail(window.SONORA_I18N.t('link.loadError'));
+    (document.head||document.documentElement)?.appendChild?.(script);
+  }
+}
+function wireMixcloud(frame,generation){
+  // The shared listener handles events; each new embed gets a fresh details request.
+  bindMixcloudMessages();
+  frame?.contentWindow?.postMessage(JSON.stringify({event:'command',method:'getCloudcastDetails'}),'https://www.mixcloud.com');
+}
+// Bind only when a Mixcloud embed is actually loaded: a Bun eval harness never exits while a global 'message' listener exists.
+function bindMixcloudMessages(){
+  if(linkMessageBound)return;
+  linkMessageBound=true;
+  window.addEventListener?.('message',event=>{
+  if(!linkState||linkState.platform!=='mixcloud'||event.origin!=='https://www.mixcloud.com')return;
+  let data;try{data=JSON.parse(event.data)}catch(_){return}
+  const type=data&&data.event;
+  if(type==='PLAYER_READY'||/DETAIL/.test(String(type))){
+    linkState.connected=true;clearTimeout(linkWatchdog);linkClearError();
+    const details=data.details||data.data;
+    if(type!=='PLAYER_READY'&&details)linkMeta(details.name||details.title,details.owner&&details.owner.username,details.audio_length);
+    else linkFrame?.contentWindow?.postMessage(JSON.stringify({event:'command',method:'getCloudcastDetails'}),'https://www.mixcloud.com');
+  }else if(type==='PLAYER_PLAY'){
+    linkState.connected=true;clearTimeout(linkWatchdog);
+    linkState.playing=true;linkWallStart=performance.now();
+    state.textContent=window.SONORA_I18N.t('state.playing');
+  }else if(type==='PLAYER_PAUSE'){
+    if(linkWallStart!=null){linkState.position+=(performance.now()-linkWallStart)/1000;linkWallStart=null;}
+    linkState.playing=false;
+    if(linkState.duration>0&&linkState.position<linkState.duration)state.textContent=window.SONORA_I18N.t('state.paused');
+  }else if(type==='PLAYER_PROGRESS'){
+    // Official progress wins; wall-clock accumulation rebases so pause never double counts.
+    if(Number.isFinite(data.position)&&data.position>=0){linkState.position=data.position;if(linkState.playing)linkWallStart=performance.now();}
+    if(Number.isFinite(data.duration)&&data.duration>0)linkState.duration=data.duration;
+    linkState.connected=true;clearTimeout(linkWatchdog);
+  }else if(type==='PLAYER_ENDED'){
+    linkState.playing=false;linkWallStart=null;linkState.position=linkState.duration;
+    state.textContent=window.SONORA_I18N.t('state.ended');
+  }
+  });
+}
+linkLoadButton?.addEventListener('click',loadLink);
+linkClearButton?.addEventListener('click',closeLink);
+linkInput?.addEventListener('keydown',event=>{if(event.key==='Enter')loadLink();});
+if(linkInput)linkInput.placeholder=window.SONORA_I18N.t('link.placeholder');
+window.SONORA.clearLink=closeLink;
+</script>
+<script type="module">
+// Adoption layer — deep link, Share frame, Record clip. A module block stays invisible to the mock
+// harnesses that execute the last classic script, and deferred execution guarantees setStyle exists first.
+const {t}=window.SONORA_I18N;
+const linked=new URLSearchParams(location.search).get('scene');
+if(['bloom','orbit','tide','dub','datamosh','cymatic','dice','velvet','enso'].includes(linked))window.SONORA.setStyle(linked);
+const shareFrame=document.querySelector('#shareFrame'),recordClip=document.querySelector('#recordClip'),art=document.querySelector('#art');
+shareFrame?.addEventListener('click',()=>{
+  art.toBlob(blob=>{
+    if(!blob)return;
+    const image=new File([blob],'sonora-frame.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[image]}))
+      navigator.share({files:[image],title:'SONORA',text:t('brand.tagline'),url:location.origin+'/?scene='+document.querySelector('#scene').value}).catch(()=>{});
+    else{const anchor=document.createElement('a');anchor.href=URL.createObjectURL(blob);anchor.download='sonora-frame.png';anchor.click();URL.revokeObjectURL(anchor.href);}
+  });
+});
+const CLIP_MAX_MS=30000;
+if(recordClip){
+  const supported=typeof MediaRecorder==='function'&&typeof art.captureStream==='function';
+  const type=supported?[['video/mp4','mp4'],['video/webm;codecs=vp9,opus','webm'],['video/webm','webm']].find(([mime])=>MediaRecorder.isTypeSupported(mime)):null;
+  if(!type)recordClip.hidden=true;
+  else{
+    let recorder=null,timer=0;
+    const stop=()=>{
+      clearTimeout(timer);
+      const active=recorder;recorder=null;
+      if(active&&active.state!=='inactive')active.stop();
+      recordClip.setAttribute('aria-pressed','false');
+      recordClip.textContent=t('record.clip');
+    };
+    recordClip.addEventListener('click',()=>{
+      if(recorder){stop();return;}
+      const chunks=[],stream=art.captureStream(30);
+      for(const track of window.SONORA.recordTracks?.()??[])stream.addTrack(track);
+      try{recorder=new MediaRecorder(stream,{mimeType:type[0]})}catch(_){return}
+      recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)};
+      recorder.onerror=stop;
+      recorder.onstop=()=>{
+        const blob=new Blob(chunks,{type:type[0]});
+        const anchor=document.createElement('a');anchor.href=URL.createObjectURL(blob);anchor.download='sonora-clip.'+type[1];anchor.click();URL.revokeObjectURL(anchor.href);
+      };
+      recorder.start();
+      recordClip.setAttribute('aria-pressed','true');
+      recordClip.textContent=t('record.stop');
+      timer=setTimeout(stop,CLIP_MAX_MS);
+    });
+  }
+}
 </script>
 </body>
 </html>
