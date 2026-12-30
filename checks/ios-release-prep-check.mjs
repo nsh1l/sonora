@@ -2,7 +2,7 @@ import {strict as assert} from 'node:assert';
 
 const read = path => Bun.file(new URL(`../${path}`, import.meta.url)).text();
 const [app, host, bridge, html, css, ui, project, info, privacy, workflow, build, server, worker, support, policy] = await Promise.all([
-  'ios/SONORA/SONORAApp.swift','ios/SONORA/RendererHost.swift','native-bridge.js','index.html','src/app.css','src/ui.js',
+  'ios/SONORA/SONORAApp.swift','ios/SONORA/RendererHost.swift','native-bridge.js','index.html','src/app.css','src/ui.ts',
   'ios/SONORA.xcodeproj/project.pbxproj','ios/SONORA/Info.plist','ios/SONORA/PrivacyInfo.xcprivacy',
   '.github/workflows/ios-release-prep.yml','build.mjs','server.mjs','sw.js','support.html','privacy.html'
 ].map(read));
@@ -21,6 +21,8 @@ assert.match(host, /case \.idle, \.local, \.spotify: return/);
 assert.match(host, /if mode == \.local \{ web\.evaluateJavaScript\("window\.SONORA\.pauseLocal/);
 
 assert.match(project, /PRODUCT_BUNDLE_IDENTIFIER = party\.alwaysyesterday\.sonora/g);
+// Xcode rejects duplicate object IDs; catch generator collisions that string asserts would miss.
+{const ids=[...project.matchAll(/([0-9A-F]{24}) = \{isa =/g)].map(m=>m[1]);const seen=new Set();for(const id of ids){assert(!seen.has(id),`duplicate pbxproj object id ${id}`);seen.add(id)}}
 assert(!project.includes('CODE_SIGN_ENTITLEMENTS'));
 assert(!await Bun.file(new URL('../ios/SONORA/SONORA.entitlements', import.meta.url)).exists());
 assert.match(info, /<key>CFBundleShortVersionString<\/key><string>1\.0<\/string>/);
@@ -46,6 +48,6 @@ for(const page of ['privacy.html','support.html']) {
 }
 assert.match(support, /https:\/\/github\.com\/nsh1l\/sonora\/issues/);
 assert.match(policy, /https:\/\/github\.com\/nsh1l\/sonora\/issues/);
-assert.match(worker, /const CACHE = 'sonora-pwa-v37'/);
+assert.match(worker, /const CACHE = 'sonora-pwa-v38'/);
 for(const value of ['workflow_dispatch:','branches: [feat/ios-release-prep]','runs-on: macos-latest','contents: read','timeout-minutes: 45','actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683','actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02','CODE_SIGNING_ALLOWED=NO','sdk_major < 26','sonora-ios-unsigned-xcarchive-not-installable'])assert(workflow.includes(value),value);
 console.log('PASS: native local source and cleanup order, unsigned workflow, icon, bundle metadata, privacy manifest, and public route packaging');

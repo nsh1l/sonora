@@ -36,7 +36,9 @@ const sandbox={document:ui.document,SONORA:window.SONORA,SONORA_I18N:window.SONO
 vm.createContext(sandbox);
 // The renderer moved out of index.html in the phase-1 split; load the classic script sources in page order.
 const readSrc=name=>Bun.file(new URL('../'+name,import.meta.url)).text();
-const renderer=(await Promise.all(['src/ui.js','src/audio.js',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.js`),'src/main.js','src/link.js'].map(readSrc))).join('\n');
+const flatten=ts=>new Bun.Transpiler({loader:'ts'}).transformSync(ts).replace(/^import[^\n]*\n/gm,'').replace(/^export(?=\s*(?:let|const|var|function|class))/gm,'').replace(/^export\s*\{[^}]*\};?\s*$/gm,'');
+const readFlat=async name=>flatten(await readSrc(name));
+const renderer=(await Promise.all(['src/ui.ts','src/audio.ts',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.ts`),'src/main.ts','src/link.ts'].map(readFlat))).join('\n')+'\n// Adoption runs separately in the browser; mock harnesses stub it out.\nfunction initAdoption(){}';
 vm.runInContext(renderer+`\nthis.frame=draw;this.fft=values=>{__sonoraNative=null;analyser={getByteFrequencyData(){}};data=new Uint8Array(512);data.fill(values[0],1,14);data.fill(values[1],14,92);data.fill(values[2],92,240);};`,sandbox);
 const audio=ui.document.querySelector('#audio'),scale=()=>Number(get('#creditsDisplacement').getAttribute('scale')),noise=()=>get('#creditsNoise').getAttribute('baseFrequency');
 get('#creditsTrigger').emit('click');

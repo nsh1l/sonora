@@ -1,5 +1,5 @@
-const CACHE = 'sonora-pwa-v37';
-const SHELL = ['/', '/index.html', '/privacy.html', '/support.html', '/i18n.js', '/native-bridge.js', '/pwa.mjs', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/src/app.css', '/src/fullscreen.js', '/src/ui.js', '/src/audio.js', '/src/main.js', '/src/link.js', '/src/adoption.js', '/src/styles/bloom.js', '/src/styles/orbit.js', '/src/styles/cymatic.js', '/src/styles/tide.js', '/src/styles/velvet.js', '/src/styles/enso.js', '/src/styles/dice.js', '/src/styles/dub.js', '/src/styles/datamosh.js'];
+const CACHE = 'sonora-pwa-v38';
+const SHELL = ['/', '/index.html', '/privacy.html', '/support.html', '/i18n.js', '/native-bridge.js', '/pwa.mjs', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/src/app.css', '/src/app.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
 });

@@ -3,7 +3,7 @@ await import('../i18n.js');
 const html = await Bun.file(new URL('../index.html', import.meta.url)).text();
 const css = await Bun.file(new URL('../src/app.css', import.meta.url)).text();
 // The fullscreen controller moved to src/fullscreen.js in the phase-1 split.
-const script = await Bun.file(new URL('../src/fullscreen.js', import.meta.url)).text();
+const script = new Bun.Transpiler({loader:'ts'}).transformSync(await Bun.file(new URL('../src/fullscreen.ts', import.meta.url)).text()).replace(/^import[^\n]*\n/gm,'');
 if (!script.includes('fullscreenToggle')) throw Error('fullscreen controller is missing from src/fullscreen.js');
 for (const assertion of [
   'transition:opacity 350ms cubic-bezier(.22,1,.36,1)',
@@ -19,7 +19,7 @@ for (const assertion of [
   'body.visualizer-fullscreen .top{opacity:0;transform:translateY(-38px)',
   '@media(prefers-reduced-motion:reduce){.top,.visual-label,.stage-copy,.bottom,.pwa-install,.fullscreen-toggle,.fullscreen-exit{transition:none!important}'
 ]) if (!css.includes(assertion)) throw Error(`fullscreen CSS assertion failed: ${assertion}`);
-if (!script.includes('const stage=document.documentElement')) throw Error('fullscreen controller stage wiring missing');
+if (!/stage\s*=\s*document\.documentElement/.test(script)) throw Error('fullscreen controller stage wiring missing');
 if (!html.includes('<p class="fullscreen-hint" id="fullscreenHint" data-i18n="fullscreen.hint">Swipe left or right to change patterns</p>')) throw Error('fullscreen hint markup missing');
 
 class Classes {

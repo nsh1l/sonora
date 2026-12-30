@@ -12,9 +12,11 @@ vm.createContext(sandbox);
 vm.runInContext(await Bun.file(new URL('../i18n.js',import.meta.url)).text(),sandbox);
 // The renderer moved out of index.html in the phase-1 split; load the classic script sources in page order.
 const readSrc=name=>Bun.file(new URL('../'+name,import.meta.url)).text();
-const code=(await Promise.all(['src/ui.js','src/audio.js',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.js`),'src/main.js','src/link.js'].map(readSrc))).join('\n');
+const flatten=ts=>new Bun.Transpiler({loader:'ts'}).transformSync(ts).replace(/^import[^\n]*\n/gm,'').replace(/^export(?=\s*(?:let|const|var|function|class))/gm,'').replace(/^export\s*\{[^}]*\};?\s*$/gm,'');
+const readFlat=async name=>flatten(await readSrc(name));
+const code=(await Promise.all(['src/ui.ts','src/audio.ts',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.ts`),'src/main.ts','src/link.ts'].map(readFlat))).join('\n')+'\n// Adoption runs separately in the browser; mock harnesses stub it out.\nfunction initAdoption(){}';
 // Observe the real transient mesh without adding production debug state.
-const instrumented=code.replace('faces.sort((a,b)=>a.depth-b.depth);','faces.sort((a,b)=>a.depth-b.depth);globalThis.inspectDice(faces);');
+const instrumented=code.replace(/faces\.sort\(\(a,\s*b\)\s*=>\s*a\.depth\s*-\s*b\.depth\);/,m=>m+'globalThis.inspectDice(faces);');
 sandbox.inspectDice=faces=>{mesh=faces};
 vm.runInContext(instrumented+`\nthis.probe=()=>({scene,length:dubHistory.length,transient:dubTransient,taps:dubHistory.map(x=>x.now),mosh:moshLast,burst:moshBurst,key:moshKey,triggerTime:moshTriggerTime,transition:sceneTransition});this.frame=draw;this.diceDefinitions={faces:diceFaces,pips:dicePips};this.diceFrame=drawDice;this.diceProbe=()=>diceState;this.stepDice=stepDice;this.diceBodies=diceBodies;this.materialFrames={velvet:drawVelvet,enso:drawEnso};`,sandbox);
 const set=sandbox.SONORA.setStyle;
@@ -280,7 +282,7 @@ assert.deepEqual(nodes.get('#scene').options.map(o=>o.value),['bloom','orbit','t
 for(const [id,label] of [['velvet','Velvet'],['enso','Ensō']]){
   assert(html.includes(`<option value="${id}">${label}</option>`));assert(swift.includes(`Text("${label}").tag("${id}")`));
 }
-assert.deepEqual(JSON.parse('['+code.match(/if\(!\[([^\]]+)\]\.includes\(value\)/)[1].replaceAll("'",'"')+']'),styles,'browser guard and shared catalog agree');
+assert.deepEqual(JSON.parse('['+code.match(/if\s*\(\s*!\s*\[([^\]]+)\]\s*\.includes\(value\)/)[1].replaceAll("'",'"')+']'),styles,'browser guard and shared catalog agree');
 // Traverse every expanded-cycle destination, then wrap in each direction (existing gesture mocks).
 fullscreen=true;set('bloom');
 for(let i=1;i<=styles.length;i++){down(500,200);up(100,200);assert.equal(sandbox.probe().scene,styles[i%styles.length]);}

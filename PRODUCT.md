@@ -8,7 +8,7 @@ Browser prototype and source-only native iPhone app (iOS 17.4+).
 
 ## Stack
 
-Browser-native static HTML/CSS/JS and Web Audio; SwiftUI shell, AVAudioEngine/Accelerate microphone analysis, MediaPlayer playback metadata, and bundled WKWebView renderer. No JS package installation is needed.
+Browser-native static HTML/CSS/JS and Web Audio (TypeScript sources under `src/`, compiled by `bun build` to a committed classic-script bundle; the `typescript` devDependency is for type checks only, no runtime package); SwiftUI shell, AVAudioEngine/Accelerate microphone analysis, MediaPlayer playback metadata, and bundled WKWebView renderer.
 
 ## Users
 

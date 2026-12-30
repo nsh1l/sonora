@@ -3,7 +3,9 @@ import vm from 'node:vm';
 const html=await Bun.file(new URL('../index.html',import.meta.url)).text();
 // The renderer moved out of index.html in the phase-1 split; load the classic script sources in page order.
 const readSrc=name=>Bun.file(new URL('../'+name,import.meta.url)).text();
-const renderer=(await Promise.all(['src/ui.js','src/audio.js',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.js`),'src/main.js','src/link.js'].map(readSrc))).join('\n');
+const flatten=ts=>new Bun.Transpiler({loader:'ts'}).transformSync(ts).replace(/^import[^\n]*\n/gm,'').replace(/^export(?=\s*(?:let|const|var|function|class))/gm,'').replace(/^export\s*\{[^}]*\};?\s*$/gm,'');
+const readFlat=async name=>flatten(await readSrc(name));
+const renderer=(await Promise.all(['src/ui.ts','src/audio.ts',...['bloom','orbit','cymatic','tide','velvet','enso','dice','dub','datamosh'].map(s=>`src/styles/${s}.ts`),'src/main.ts','src/link.ts'].map(readFlat))).join('\n')+'\n// Adoption runs separately in the browser; mock harnesses stub it out.\nfunction initAdoption(){}';
 let now=0,reduced=false,fullscreen=false,strokes=0,points=[],inks=[];
 const ctx=new Proxy({beginPath(){},moveTo(x,y){points.push([x,y])},lineTo(x,y){points.push([x,y])},stroke(){strokes++;inks.push(this.strokeStyle)},fill(){},clearRect(){},setTransform(){}},{get:(o,k)=>k in o?o[k]:()=>{}});
 class Node {

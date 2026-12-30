@@ -87,15 +87,15 @@ When changing a precached asset, bump the `CACHE` version in `sw.js` so existing
 ### Publish to the existing Cloudflare Pages project
 
 ```sh
-bun checks/i18n-check.mjs && bun checks/link-check.mjs && bun checks/link-stream-check.mjs && bun checks/native-bridge-check.mjs && bun checks/ios-release-prep-check.mjs && bun checks/pwa-check.mjs && bun checks/fullscreen-check.mjs && bun checks/dub-check.mjs && bun checks/credits-check.mjs && bun checks/performance-check.mjs && bun checks/perf-check.mjs && bun checks/growth-check.mjs && bun checks/view-continuity-check.mjs && bun build.mjs
+bun checks/i18n-check.mjs && bun checks/link-check.mjs && bun checks/link-stream-check.mjs && bun checks/native-bridge-check.mjs && bun checks/ios-release-prep-check.mjs && bun checks/pwa-check.mjs && bun checks/fullscreen-check.mjs && bun checks/dub-check.mjs && bun checks/credits-check.mjs && bun checks/performance-check.mjs && bun checks/perf-check.mjs && bun checks/growth-check.mjs && bun checks/view-continuity-check.mjs && bun checks/bundle-check.mjs && bun build.mjs
 bunx wrangler pages deploy dist --project-name sonora-viz --branch main
 ```
 
-`build.mjs` copies only the browser asset allowlist into `dist/`; iOS source, checks and repository metadata are not published. The existing project’s verified production branch is `main`. The SoundCloud relay lives in `functions/api/link/` as Cloudflare Pages Functions: run the deploy from the repository root (as above) so Wrangler bundles that directory alongside `dist/`; the relay is not part of the static allowlist or the offline shell.
+`build.mjs` bundles `src/main.ts` (the TypeScript renderer graph) into the committed classic-script bundle `src/app.js`, then copies only the browser asset allowlist into `dist/`; iOS source, checks and repository metadata are not published. The existing project’s verified production branch is `main`. The SoundCloud relay lives in `functions/api/link/` as Cloudflare Pages Functions: run the deploy from the repository root (as above) so Wrangler bundles that directory alongside `dist/`; the relay is not part of the static allowlist or the offline shell.
 
 ## iPhone source app
 
-`ios/SONORA.xcodeproj` is an iPhone target (iOS 17.4+) that bundles the repository-root `index.html`, `i18n.js` and `native-bridge.js` directly; there is one renderer, not a copied fork. The target uses bundle ID `party.alwaysyesterday.sonora`, version 1.0 (build 1), an opaque 1024 px icon derived from the existing SONORA motif, and `PrivacyInfo.xcprivacy`. Open it in Xcode, select a signing team for that bundle ID, then build:
+`ios/SONORA.xcodeproj` is an iPhone target (iOS 17.4+) that bundles the repository-root `index.html`, `i18n.js`, `native-bridge.js`, `src/app.css` and the committed `src/app.js` bundle directly; there is one renderer, not a copied fork. The browser source lives in `src/` — `types.ts` (band values, scene names, native payload), `ui.ts` (controls and gestures), `audio.ts` (Web Audio analysis), one `styles/<style>.ts` per renderer, `main.ts` (render loop and scene switching), `link.ts` (link source), `fullscreen.ts` and `adoption.ts` — and `bun build.mjs` compiles it to the single classic-script bundle the WKWebView loads. The target uses bundle ID `party.alwaysyesterday.sonora`, version 1.0 (build 1), an opaque 1024 px icon derived from the existing SONORA motif, and `PrivacyInfo.xcprivacy`. Open it in Xcode, select a signing team for that bundle ID, then build:
 
 ```sh
 xcodebuild -project ios/SONORA.xcodeproj -scheme SONORA -destination 'generic/platform=iOS' build
