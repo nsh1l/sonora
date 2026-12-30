@@ -5,7 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Pin the bun version: src/app.js is committed byte-for-byte, and the bundle check compares
+      # a fresh build against it, so a different bun codegen would fail the gate spuriously.
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - name: Run checks in parallel
         run: |
           fail=0
